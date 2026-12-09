@@ -26,7 +26,7 @@ Double-click `TimeTools.exe` to run (no install).
 Windows peut afficher « potentiellement dangereux » : les binaires ne sont pas signés Authenticode (pas de certificat éditeur payant). C’est un avertissement de réputation SmartScreen, pas un verdict antivirus.  
 Windows may flag the app as potentially unsafe: binaries are not Authenticode-signed (no paid publisher certificate). That is a SmartScreen reputation warning, not an antivirus verdict.
 
-## Fonctions / Features (v1.0.0)
+## Fonctions / Features
 
 | Onglet / Tab | Contenu / Content |
 |:--|:--|
