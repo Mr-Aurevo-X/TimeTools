@@ -9,14 +9,14 @@ Because the publisher does not gather or transmit personal data to any Mr-Aurevo
 
 2. Local-first architecture
 Unix timestamps, stopwatch, timers and Pomodoro — 100% local.
-Local execution (Python + WebView2). Shared prefs may live in %LOCALAPPDATA%\Mr-Aurevo-X\user-settings.json. No account, no cloud sync.
+Local execution (Tauri + WebView2). Shared prefs may live in %LOCALAPPDATA%\Mr-Aurevo-X\user-settings.json. No account, no cloud sync.
 
 3. Network exceptions (not publisher telemetry)
 - Optional GitHub Latest check (About toggle) — read-only, no download.
-- Discord / dons crypto buttons: those operators’ sites.
+- Discord / crypto tip buttons: those operators’ sites.
 
 4. Support links
-Opening Discord / dons crypto leaves the app. Those services’ privacy policies apply.
+Opening Discord / crypto tips leaves the app. Those services’ privacy policies apply.
 
 5. Contact
 GitHub: https://github.com/Mr-Aurevo-X/TimeTools
