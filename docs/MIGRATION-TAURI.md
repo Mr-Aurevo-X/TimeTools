@@ -49,6 +49,11 @@ Pas de bundler : `frontendDist` pointe directement sur `../ui`
   `brand-icon.ico`.
 - `Build.cmd` → `npm run build` (= `tauri build`) ; le setup sort dans
   `src-tauri/target/release/bundle/nsis/`.
+- Release : publier `*-setup.exe` **et** l'exe portable (`src-tauri/target/release/timetools.exe`)
+  renommé `TimeTools.exe`. La v2.0.2 Python ne détecte une nouvelle version que si un asset
+  `TimeTools.exe` (ou `.zip`) existe ; elle ne télécharge rien (`apply_update` désactivé), elle
+  affiche seulement le bandeau qui ouvre la page release. L'ancien lien direct
+  `releases/latest/download/TimeTools.exe` donne alors une app 2.1.0 portable qui marche.
 - `Lancer.cmd` → lance l'exe compilé s'il existe, sinon `tauri dev`.
 - Code Python laissé **en place** (`host/`, `TimeTools.spec`,
   `requirements.txt`) : `02_Shared_Infrastructure` le synchronise encore

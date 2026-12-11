@@ -41,15 +41,14 @@
     "license": "PolyForm-Noncommercial-1.0.0",
     "licenseFile": "../LICENSE",
     "homepage": "https://github.com/Mr-Aurevo-X/TimeTools",
-    "shortDescription": "TimeTools — horodatage, chrono, minuteries, Pomodoro",
+    "shortDescription": "TimeTools — Unix timestamps, stopwatch, timers and Pomodoro",
     "resources": {
       "../LICENSE": "legal/LICENSE",
       "../LICENSE.fr.md": "legal/LICENSE.fr.md",
       "../NOTICE": "legal/NOTICE",
       "../TRADEMARK.md": "legal/TRADEMARK.md",
       "../PRIVACY.md": "legal/PRIVACY.md",
-      "../TERMS.md": "legal/TERMS.md",
-      "../CGU.md": "legal/CGU.md"
+      "../TERMS.md": "legal/TERMS.md"
     },
     "windows": {
       "nsis": {
