@@ -9,7 +9,7 @@ Sans collecte ni transmission vers un serveur Mr-Aurevo-X, les droits RGPD qui s
 
 2. Architecture local-first
 Horodatage Unix, chronomètre, minuteries et Pomodoro — 100% local.
-Exécution locale (Python + WebView2). Préférences partagées possibles : %LOCALAPPDATA%\Mr-Aurevo-X\user-settings.json. Aucun compte, aucune sync cloud.
+Exécution locale (Tauri + WebView2). Préférences partagées possibles : %LOCALAPPDATA%\Mr-Aurevo-X\user-settings.json. Aucun compte, aucune sync cloud.
 
 3. Exceptions réseau (pas de télémétrie éditeur)
 - Vérif. optionnelle GitHub Latest (toggle dans À propos) — lecture seule, pas de téléchargement.
