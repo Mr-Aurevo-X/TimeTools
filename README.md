@@ -1,8 +1,8 @@
 # TimeTools
 
-**[Download TimeTools.exe](https://github.com/Mr-Aurevo-X/TimeTools/releases/latest/download/TimeTools.exe)** · **[All releases](https://github.com/Mr-Aurevo-X/TimeTools/releases)**
+**[Download the installer (latest release)](https://github.com/Mr-Aurevo-X/TimeTools/releases/latest)** · **[All releases](https://github.com/Mr-Aurevo-X/TimeTools/releases)**
 
-> Direct Windows binary (latest). Open [Releases](https://github.com/Mr-Aurevo-X/TimeTools/releases) if the right-sidebar "Releases" link is scrolled away — downloads are **not** under "Tags".
+> Windows installer `TimeTools_<version>_x64-setup.exe` (NSIS). Open [Releases](https://github.com/Mr-Aurevo-X/TimeTools/releases) if the right-sidebar "Releases" link is scrolled away — downloads are **not** under "Tags".
 
 **© 2026 Mr-Aurevo-X — TimeTools — 100% local — free — updates not guaranteed**
 
@@ -17,11 +17,14 @@ Fusion de **EpochClock** + **StopwatchPlus** en une seule app Windows.
 
 ## Download / Téléchargement
 
-- **One-click:** [TimeTools.exe](https://github.com/Mr-Aurevo-X/TimeTools/releases/latest/download/TimeTools.exe)
+- **Installeur / installer:** `TimeTools_<version>_x64-setup.exe` sur la [dernière release](https://github.com/Mr-Aurevo-X/TimeTools/releases/latest)
 - **Release notes / all versions:** [github.com/Mr-Aurevo-X/TimeTools/releases](https://github.com/Mr-Aurevo-X/TimeTools/releases)
 
-Double-cliquer sur `TimeTools.exe` pour lancer (pas d'installation).  
-Double-click `TimeTools.exe` to run (no install).
+Lancer le setup : installation par utilisateur (pas de droits admin), raccourci menu Démarrer, désinstallation via Paramètres Windows › Applications.  
+Run the setup: per-user install (no admin rights), Start-menu shortcut, uninstall from Windows Settings › Apps.
+
+Depuis la v2.1.0, TimeTools est une app Tauri (Rust + WebView2) : installeur de quelques Mo au lieu d'un exe PyInstaller de ~34 Mo. Les préférences existantes (`%LOCALAPPDATA%\Mr-Aurevo-X\user-settings.json`) sont reprises telles quelles.  
+Since v2.1.0, TimeTools is a Tauri app (Rust + WebView2): a few-MB installer instead of a ~34 MB PyInstaller exe. Existing preferences are kept as is.
 
 Windows peut afficher « potentiellement dangereux » : les binaires ne sont pas signés Authenticode (pas de certificat éditeur payant). C’est un avertissement de réputation SmartScreen, pas un verdict antivirus.  
 Windows may flag the app as potentially unsafe: binaries are not Authenticode-signed (no paid publisher certificate). That is a SmartScreen reputation warning, not an antivirus verdict.
@@ -53,18 +56,22 @@ Licence : **proprietary / all rights reserved** (voir `LICENSE`).
 
 ## Lancer / Build
 
+Prérequis : Rust (stable), Node.js, WebView2 Runtime (inclus dans Windows 11).
+
 | Fichier | Usage |
 |:--|:--|
-| `TimeTools.exe` | **Principal** — binaire windowed (après `Build.cmd`) |
-| `Lancer.cmd` | exe si présent, sinon fallback `pythonw` détaché |
+| `Build.cmd` | sync UI kit, `npm install` si besoin, `npm run build` (= `tauri build`) → installeur NSIS |
+| `Lancer.cmd` | lance `src-tauri\target\release\timetools.exe` s'il existe, sinon `npm run desktop` (`tauri dev`) |
+| `_legacy-python\` | anciens scripts Python (pywebview + PyInstaller), pour rollback — voir son README |
 
 ```powershell
-cd "C:\Users\aurel\Documents\Dev Central Tree\03_Standalones\TimeTools"
 .\Build.cmd
 ```
 
-Produit `dist\TimeTools.exe` puis copie vers `TimeTools.exe`.  
-Pour publier une màj : bumper `VERSION`, build, créer une **GitHub Release** avec l'asset `TimeTools.exe`.
+Produit `src-tauri\target\release\bundle\nsis\TimeTools_<version>_x64-setup.exe`.  
+Pour publier une màj : bumper la version (`VERSION`, `package.json`, `src-tauri\Cargo.toml`, `src-tauri\tauri.conf.json`), build, créer une **GitHub Release** avec l'asset `*-setup.exe`.
+
+Plan et correspondances de la migration : `docs/MIGRATION-TAURI.md`.
 
 ## UI kit
 
@@ -73,7 +80,7 @@ Sync : `Build.cmd` ou `.\scripts\Sync-All-UiKit.ps1` (**ne pas** éditer le vend
 
 ## Stack
 
-Python · pywebview · PyInstaller · PC Command kit
+Tauri v2 (Rust) · WebView2 · HTML/JS (`ui/`) · NSIS · PC Command kit
 
 ## Soutien / Support
 
