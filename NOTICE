@@ -1,3 +1,12 @@
+Required Notice: Copyright (c) 2026 Mr-Aurevo-X. https://github.com/Mr-Aurevo-X
+
 Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
 
-Required Notice: Copyright (c) 2026 Mr-Aurevo-X. https://github.com/Mr-Aurevo-X
+This software is licensed under the PolyForm Noncommercial License 1.0.0.
+See the LICENSE file for the full terms.
+
+Third-party components (each under its own upstream license):
+
+- Tauri and its Rust dependencies (MIT / Apache-2.0); full list in src-tauri/Cargo.lock.
+- Microsoft Edge WebView2 Runtime (Microsoft software license; provided by Windows, not redistributed).
+- Outfit and JetBrains Mono fonts (SIL Open Font License 1.1).

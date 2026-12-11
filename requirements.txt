@@ -1,3 +1,5 @@
-# © 2026 Mr-Aurevo-X · TimeTools · 100% local · free · updates not guaranteed
+# Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# Legacy Python build only (see _legacy-python/README.md); the app is built with Tauri.
 pywebview>=5.0
 pyinstaller>=6.0

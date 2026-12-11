@@ -4,7 +4,7 @@
  * Author: Mr-Aurevo-X · https://github.com/Mr-Aurevo-X
  */
 /**
- * TimeTools — UI (proprietary)
+ * TimeTools — UI
  * © 2026 Mr-Aurevo-X · TimeTools · 100% local · free · updates not guaranteed
  * All rights reserved. Do not strip copyright notices.
  */
