@@ -1,0 +1,19 @@
+# Changelog
+
+## 2.2.0
+
+- License changed to GPL-3.0-or-later. Versions 2.1.1 and earlier stay under the PolyForm Noncommercial License 1.0.0.
+- New `THIRD_PARTY_NOTICES.md`; rewritten `SECURITY.md` (private vulnerability reporting), `LICENSE.fr.md` (unofficial French summary), `TERMS.md`, `PRIVACY.md`, `TRADEMARK.md`, `CONTRIBUTING.md` and `NOTICE`. The installer shows the GPL and also ships `THIRD_PARTY_NOTICES.md`.
+- About: source code link, GPL notice and "provided as is, without warranty".
+- Crypto tips window: donation terms shown (voluntary, not a license fee, no refund, check address and network); XRP marked "no destination tag", XLM "no memo".
+- The version check never sends a GitHub token, even when `GITHUB_TOKEN` or `GH_TOKEN` is set on the computer.
+- Fix: the Discord and crypto tips buttons opened their target twice per click.
+- Fix: the window buttons (minimize, maximize, close) no longer start a resize when clicked near their edge; no resize edges while maximized; About and crypto tips dialogs are centred under the title bar.
+- English interface: window buttons, tooltips, accessibility labels, the crypto tips button, the week/day line and a few messages were still in French.
+- Tests: `npm test` checks that the French and English texts have the same keys.
+- Issues are welcome; pull requests are not accepted (issue templates added, the auto-close workflow removed).
+- The build script no longer syncs the UI kit from a folder outside the repository.
+
+## 2.1.1 and earlier
+
+See the [GitHub Releases](https://github.com/Mr-Aurevo-X/TimeTools/releases).
