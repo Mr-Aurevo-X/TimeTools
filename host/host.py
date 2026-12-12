@@ -2,11 +2,7 @@
 # Copyright (C) 2026 Mr-Aurevo-X
 # Author: Mr-Aurevo-X · https://github.com/Mr-Aurevo-X
 
-"""TimeTools — horodatage, chrono, minuteries & Pomodoro (100 % local).
-
-© 2026 Mr-Aurevo-X · TimeTools · 100% local · free · updates not guaranteed
-"""
-# © 2026 Mr-Aurevo-X · TimeTools · 100% local · free · updates not guaranteed
+"""TimeTools — horodatage, chrono, minuteries & Pomodoro (100 % local)."""
 from __future__ import annotations
 
 import json
@@ -89,7 +85,7 @@ def ui_dir() -> Path:
 
 
 class Api(WindowChromeMixin):
-    """JS bridge — © 2026 Mr-Aurevo-X · TimeTools · all rights reserved."""
+    """JS bridge exposed to the page as window.pywebview.api."""
 
     def __init__(self) -> None:
         self._window = None
@@ -214,7 +210,6 @@ class Api(WindowChromeMixin):
 
 
 def main() -> None:
-    # © 2026 Mr-Aurevo-X · TimeTools · windowed host entry
     ui = ui_dir()
     index = ui / "index.html"
     if not index.is_file():
@@ -233,5 +228,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    # © 2026 Mr-Aurevo-X · TimeTools · 100% local · free · updates not guaranteed
     main()

@@ -3,5 +3,5 @@
 :: Author: Mr-Aurevo-X
 
 @echo off
-REM (c) 2026 Mr-Aurevo-X - TimeTools - alias of Lancer.cmd (Tauri)
+REM Alias of Lancer.cmd
 call "%~dp0Lancer.cmd" %*

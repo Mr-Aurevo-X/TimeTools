@@ -8,7 +8,6 @@ Legal: updates are not guaranteed (no SLA). Frozen/exe mode prefers the
 GitHub Release asset TimeTools.exe; source mode uses git pull (clone) or the
 release source zipball. Sole optional network call.
 """
-# © 2026 Mr-Aurevo-X · TimeTools · 100% local · free · updates not guaranteed
 from __future__ import annotations
 
 import json
@@ -694,7 +693,7 @@ def _apply_via_exe_asset(release: dict, remote: str) -> dict[str, Any]:
 
 
 def apply_update() -> dict[str, Any]:
-    """Disabled by ruleshub — Latest notice only; user installs from GitHub Releases."""
+    """Disabled: the app only shows a notice; user installs from GitHub Releases."""
     return {
         "ok": False,
         "applied": False,

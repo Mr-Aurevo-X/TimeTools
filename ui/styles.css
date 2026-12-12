@@ -3,9 +3,7 @@
  * Copyright (C) 2026 Mr-Aurevo-X
  * Author: Mr-Aurevo-X · https://github.com/Mr-Aurevo-X
  */
-/* © 2026 Mr-Aurevo-X · TimeTools · 100% local · free · updates not guaranteed */
-
-/* --- Tabs (StopwatchPlus pattern) --- */
+/* --- Tabs --- */
 .mode-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .mode-tab {
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -280,7 +278,7 @@ select optgroup {
   line-height: 1.35;
 }
 
-/* ruleshub — langSwitch + about toggle/legal */
+/* Language switch, About toggle and legal links */
 .hub-lang-switch {
   display: grid;
   grid-template-columns: 1fr 1fr;

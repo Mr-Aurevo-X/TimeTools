@@ -3,13 +3,9 @@
  * Copyright (C) 2026 Mr-Aurevo-X
  * Author: Mr-Aurevo-X · https://github.com/Mr-Aurevo-X
  */
-/**
- * TimeTools — UI
- * © 2026 Mr-Aurevo-X · TimeTools · 100% local · free · updates not guaranteed
- */
+/** TimeTools UI: tabs, clocks, timers, About, settings. */
 (() => {
   "use strict";
-  // © 2026 Mr-Aurevo-X · TimeTools · 100% local · free · updates not guaranteed
 
   const TAB_KEYS = {
     horodatage: "tabHorodatage",

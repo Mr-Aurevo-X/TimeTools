@@ -8,15 +8,12 @@ Le code Python reste **à sa place d'origine** et n'est plus utilisé par le bui
 | Fichier | Rôle d'origine |
 |:--|:--|
 | `host/host.py` | pont pywebview (`window.pywebview.api`) |
-| `host/window_chrome.py`, `host/hub_update.py` | helpers synchronisés depuis `02_Shared_Infrastructure/HostHelpers` |
+| `host/window_chrome.py`, `host/hub_update.py` | helpers partagés avec les autres outils Mr-Aurevo-X |
 | `host/updater.py` | vérif. / application des mises à jour (exe ou sources) |
 | `host/crypto_donations.json` | **toujours utilisé** : intégré au binaire Rust à la compilation |
 | `TimeTools.spec`, `requirements.txt` | build PyInstaller |
 
-Il n'a pas été déplacé ici parce que l'outillage partagé
-(`consumers-helpers.json`, `Sync-All-HostHelpers.ps1`, `Assert-CryptoBridgeSyntax.ps1`)
-cible encore `03_Standalones/TimeTools/host`. Une fois ces références retirées,
-`host/`, `TimeTools.spec` et `requirements.txt` pourront être supprimés
+`host/`, `TimeTools.spec` et `requirements.txt` pourront être supprimés plus tard
 (garder `crypto_donations.json` ou en déplacer la source).
 
 Ce dossier contient seulement les anciens scripts, pour rollback :

@@ -3,7 +3,7 @@
 :: Author: Mr-Aurevo-X
 
 @echo off
-REM (c) 2026 Mr-Aurevo-X - TimeTools - LEGACY Python build (pywebview + PyInstaller)
+REM LEGACY Python build (pywebview + PyInstaller)
 REM Kept for reference/rollback only. The current build is ..\Build.cmd (Tauri + NSIS).
 cd /d "%~dp0.."
 if exist ".venv\Scripts\python.exe" (

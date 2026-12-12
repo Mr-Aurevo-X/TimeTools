@@ -56,7 +56,5 @@ Pas de bundler : `frontendDist` pointe directement sur `../ui`
   `releases/latest/download/TimeTools.exe` donne alors une app 2.1.0 portable qui marche.
 - `Lancer.cmd` → lance l'exe compilé s'il existe, sinon `tauri dev`.
 - Code Python laissé **en place** (`host/`, `TimeTools.spec`,
-  `requirements.txt`) : `02_Shared_Infrastructure` le synchronise encore
-  (`consumers-helpers.json` liste `03_Standalones/TimeTools/host`, les asserts
-  lisent `host/host.py`) et `host/crypto_donations.json` reste la source du JSON
+  `requirements.txt`) : `host/crypto_donations.json` reste la source du JSON
   intégré. L'ancien build est conservé dans `_legacy-python/Build-Python.cmd`.

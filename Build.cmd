@@ -3,8 +3,8 @@
 :: Author: Mr-Aurevo-X
 
 @echo off
-REM (c) 2026 Mr-Aurevo-X - TimeTools - 100% local - free - updates not guaranteed
-REM Build Tauri v2 + installeur NSIS -> src-tauri\target\release\bundle\nsis\TimeTools_<ver>_x64-setup.exe
+REM TimeTools: Tauri v2 build -> NSIS installer
+REM Output: src-tauri\target\release\bundle\nsis\TimeTools_<ver>_x64-setup.exe
 cd /d "%~dp0"
 if not exist "node_modules\@tauri-apps\cli\" (
   call npm install || exit /b 1

@@ -30,7 +30,7 @@ const APP_SETTINGS_NAME: &str = "timetools-settings.json";
 const SHARED_SETTINGS_NAME: &str = "user-settings.json";
 const DEFAULT_ACCENT: &str = "#5c7cfa";
 const DISCORD_URL: &str = "https://discord.com/users/406891052516114442";
-/// Même source que la version Python (synchronisée depuis 02_Shared_Infrastructure).
+/// Same list as the legacy Python version (host/crypto_donations.json).
 const CRYPTO_JSON: &str = include_str!("../../host/crypto_donations.json");
 
 // ---------------------------------------------------------------- settings
