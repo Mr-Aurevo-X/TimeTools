@@ -70,7 +70,7 @@ Installer (NSIS):
 .\Build.cmd
 ```
 
-`Build.cmd` runs `npm run build` (`tauri build`). The installer lands in `src-tauri\target\release\bundle\nsis\`, and `src-tauri\target\release\timetools.exe` is the portable build. `Lancer.cmd` starts the local release build if present, otherwise dev mode.
+`Build.cmd` runs `npm run build` (`tauri build`). The installer lands in `src-tauri\target\release\bundle\nsis\`, and `src-tauri\target\release\timetools.exe` is the app itself (runs without installing). `Lancer.cmd` starts the local release build if present, otherwise dev mode.
 
 `ui/vendor/pc-command-kit/` is a copy of the Mr-Aurevo-X UI kit; `ui/legal/` holds the legal texts shown in **About**. More: [RELEASES.md](RELEASES.md), [ISOLATION.md](ISOLATION.md), [CHANGELOG.md](CHANGELOG.md).
 
