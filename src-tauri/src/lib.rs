@@ -344,16 +344,10 @@ async fn check_for_update(app: AppHandle) -> Value {
             )
         }
     };
-    let mut req = client
+    let req = client
         .get(API_LATEST)
         .header("Accept", "application/vnd.github+json")
         .header("X-GitHub-Api-Version", "2022-11-28");
-    let token = std::env::var("GITHUB_TOKEN")
-        .or_else(|_| std::env::var("GH_TOKEN"))
-        .unwrap_or_default();
-    if !token.trim().is_empty() {
-        req = req.bearer_auth(token.trim());
-    }
     let resp = match req.send().await {
         Ok(r) => r,
         Err(e) => {
