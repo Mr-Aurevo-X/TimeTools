@@ -51,6 +51,8 @@
       const key = String(edge || "right").trim().toLowerCase().replace(/_/g, "-");
       const dir = RESIZE_DIR[key];
       if (!dir) return { ok: false, error: "bad edge: " + edge };
+      // A maximised window is not resized from its edges (restore it first).
+      if (await win().isMaximized()) return { ok: false, error: "maximized" };
       await win().startResizeDragging(dir);
       return ok();
     }),
