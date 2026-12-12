@@ -21,7 +21,7 @@
   const SUITE_I18N = {
     fr: {
       tagline: "Horodatage · chrono · minuteries · Pomodoro",
-      copyright: "Copyright © 2026 Mr-Aurevo-X — tous droits réservés",
+      copyright: "Copyright (C) 2026 Mr-Aurevo-X — logiciel libre, GPL-3.0-or-later",
       title: "TimeTools",
       subtitle: "Horodatage · chrono · minuteries · Pomodoro",
       featuresTitle: "Fonctions",
@@ -39,9 +39,9 @@
       aboutBody:
         "Suite temps Mr-Aurevo-X : horodatage Unix, chronomètre, minuteries et Pomodoro. 100% gratuit, 100% local. Son système optionnel. Mise à jour non garantie.",
       aboutRights:
-        "Redistribution, reverse engineering ou suppression du copyright interdits sans accord écrit.",
+        "Logiciel libre : vous pouvez l’utiliser, l’étudier, le modifier et le redistribuer selon la licence GPL-3.0-or-later. Fourni en l’état, sans aucune garantie.",
       btnAbout: "À propos",
-      aboutRepoLabel: "Repo GitHub (releases)",
+      aboutRepoLabel: "Code source et versions (GitHub)",
       btnCopyRepo: "Copier",
       aboutCopied: "Lien copié.",
 
@@ -120,7 +120,7 @@
     },
     en: {
       tagline: "Timestamp · stopwatch · timers · Pomodoro",
-      copyright: "Copyright © 2026 Mr-Aurevo-X — all rights reserved",
+      copyright: "Copyright (C) 2026 Mr-Aurevo-X — free software, GPL-3.0-or-later",
       title: "TimeTools",
       subtitle: "Timestamp · stopwatch · timers · Pomodoro",
       featuresTitle: "Features",
@@ -138,9 +138,9 @@
       aboutBody:
         "Mr-Aurevo-X time suite: Unix timestamps, stopwatch, timers and Pomodoro. 100% free, 100% local. Optional system sound. Updates not guaranteed.",
       aboutRights:
-        "Redistribution, reverse engineering, or stripping copyright is forbidden without written consent.",
+        "Free software: you may use, study, change and share it under GPL-3.0-or-later. Provided as is, without warranty of any kind.",
       btnAbout: "About",
-      aboutRepoLabel: "GitHub repo (releases)",
+      aboutRepoLabel: "Source code and releases (GitHub)",
       btnCopyRepo: "Copy",
       aboutCopied: "Link copied.",
 

@@ -1,23 +1,26 @@
-Privacy Policy / GDPR — TimeTools
+Privacy — TimeTools
+
 Publisher: Mr-Aurevo-X · Product: TimeTools
-Copyright © 2026 Mr-Aurevo-X. All rights reserved.
 
-1. Publisher collection: none
-Mr-Aurevo-X does not collect personal data on its servers. No analytics tracker, no crash telemetry, no user account.
+TimeTools converts timestamps and runs a stopwatch, timers and a Pomodoro clock on your computer. No account, no analytics, no telemetry, no crash reporting. Mr-Aurevo-X runs no server and receives nothing from the app.
 
-Because the publisher does not gather or transmit personal data to any Mr-Aurevo-X server, GDPR rights that assume a publisher-side filing do not apply. You may uninstall and delete local settings anytime.
+1. Network
+One automatic request only, and only if "Check for new versions on GitHub" is on in About (on by default): about one second after start-up, GET https://api.github.com/repos/Mr-Aurevo-X/TimeTools/releases/latest. GitHub (Microsoft) receives your IP address and a User-Agent header with the app name and version (TimeTools-Updater/<version> (+https://github.com/Mr-Aurevo-X/TimeTools)). Nothing you type, no identifier.
+Untick the option in About: TimeTools then makes no request on its own.
+The timestamps you type and your timers are never sent.
+Links you click open in your browser and fall under those sites' policies: "Open on GitHub" (github.com), "Discord" (discord.com). "Crypto tips" opens nothing: the address you pick is copied to the clipboard.
 
-2. Local-first architecture
-Unix timestamps, stopwatch, timers and Pomodoro — 100% local.
-Local execution (Tauri + WebView2). Shared prefs may live in %LOCALAPPDATA%\Mr-Aurevo-X\user-settings.json. No account, no cloud sync.
+2. What is stored on this PC
+- Language and update-check choice (file shared with the other Mr-Aurevo-X apps; TimeTools also reads the accent colour and theme from it): %LOCALAPPDATA%\Mr-Aurevo-X\user-settings.json
+- Version skipped in the update banner: %LOCALAPPDATA%\Mr-Aurevo-X\timetools-settings.json
+- WebView2 engine cache: %LOCALAPPDATA%\be.mraurevo.timetools\
+- Value or address you copy: the Windows clipboard
+Timers, laps and Pomodoro settings stay in memory and are lost when the app closes. The "Local paths" section of About lists these locations.
 
-3. Network exceptions (not publisher telemetry)
-- Optional GitHub Latest check (About toggle) — read-only, no download.
-- Discord / crypto tip buttons: those operators’ sites.
+3. Erase everything
+1) Uninstall TimeTools (Windows Settings › Apps).
+2) Delete %LOCALAPPDATA%\be.mraurevo.timetools\ and %LOCALAPPDATA%\Mr-Aurevo-X\timetools-settings.json.
+3) Delete %LOCALAPPDATA%\Mr-Aurevo-X\user-settings.json only if no other Mr-Aurevo-X app uses it.
 
-4. Support links
-Opening Discord / crypto tips leaves the app. Those services’ privacy policies apply.
-
-5. Contact
-GitHub: https://github.com/Mr-Aurevo-X/TimeTools
-Discord (optional): https://discord.com/users/406891052516114442
+4. Contact
+https://github.com/Mr-Aurevo-X/TimeTools/issues (public); security problems: SECURITY.md (private).
