@@ -27,7 +27,7 @@ Pas de bundler : `frontendDist` pointe directement sur `../ui`
 | Pomodoro 25/5 | JS pur | JS pur, inchangé |
 | Son d'alarme (`beep`) | `winsound.Beep` / `MessageBeep` | commande Rust `beep` (Win32 `Beep` / `MessageBeep` dans un thread) ; le bip WebAudio JS reste en plus |
 | Copier (`copy_text`) | Tkinter clipboard | commande Rust `copy_text` (plugin `clipboard-manager`) |
-| Dons crypto (`list_crypto_donations`, `copy_crypto_address`) | lit `host/crypto_donations.json` | même JSON intégré à la compilation (`include_str!`), copie par id uniquement |
+| Dons crypto (`list_crypto_donations`, `copy_crypto_address`) | lisait `host/crypto_donations.json` | même JSON intégré à la compilation (`include_str!`), copie par id uniquement |
 | Discord (`open_support_url`) | `os.startfile`, liste blanche | commande Rust, même liste blanche, plugin `opener` |
 | Page release (`open_release_page`) | liste blanche github.com/Mr-Aurevo-X/…/releases | idem en Rust |
 | Réglages suite (`get_suite_settings`, langue, accent, thème) | `%LOCALAPPDATA%\Mr-Aurevo-X\user-settings.json` + env `MRAUREVOX_ACCENT/LANG` | **même fichier, même clés**, lu/écrit en Rust (fusion, BOM toléré) → aucune migration nécessaire |
@@ -55,6 +55,5 @@ Pas de bundler : `frontendDist` pointe directement sur `../ui`
   affiche seulement le bandeau qui ouvre la page release. L'ancien lien direct
   `releases/latest/download/TimeTools.exe` donne alors une app 2.1.0 portable qui marche.
 - `Lancer.cmd` → lance l'exe compilé s'il existe, sinon `tauri dev`.
-- Code Python laissé **en place** (`host/`, `TimeTools.spec`,
-  `requirements.txt`) : `host/crypto_donations.json` reste la source du JSON
-  intégré. L'ancien build est conservé dans `_legacy-python/Build-Python.cmd`.
+- Code Python retiré en 2.2.0 (il reste dans l'historique Git, tag `v2.0.2`) ;
+  le JSON des dons est maintenant `src-tauri/crypto_donations.json`.

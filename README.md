@@ -75,9 +75,9 @@ Installer (NSIS):
 
 `ui/vendor/pc-command-kit/` is a copy of the Mr-Aurevo-X UI kit; `ui/legal/` holds the legal texts shown in **About**. More: [RELEASES.md](RELEASES.md), [ISOLATION.md](ISOLATION.md), [CHANGELOG.md](CHANGELOG.md).
 
-### Legacy Python version
+### Earlier versions
 
-Versions up to 2.0.2 were built with Python, pywebview and PyInstaller. That code (`host/`, `TimeTools.spec`, `requirements.txt`) and its scripts in `_legacy-python/` are kept for reference only: the current build and installer do not use them, except `host/crypto_donations.json`, which the Rust build embeds. Migration notes: [docs/MIGRATION-TAURI.md](docs/MIGRATION-TAURI.md).
+Versions up to 2.0.2 were built with Python, pywebview and PyInstaller; that code was removed in 2.2.0 and stays in the Git history (tag `v2.0.2`). Migration notes: [docs/MIGRATION-TAURI.md](docs/MIGRATION-TAURI.md).
 
 ## Support the project
 

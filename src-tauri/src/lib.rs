@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Mr-Aurevo-X
 // Author: Mr-Aurevo-X | https://github.com/Mr-Aurevo-X
 
-//! TimeTools — backend Tauri (remplace host/host.py).
+//! TimeTools — backend Tauri.
 //!
 //! Tout le métier (horodatage, chrono, minuteries, Pomodoro) reste en JS dans
 //! `ui/`. Ce backend ne fournit que ce que le pont pywebview exposait :
@@ -27,13 +27,13 @@ const USER_AGENT: &str = concat!(
     env!("CARGO_PKG_VERSION"),
     " (+https://github.com/Mr-Aurevo-X/TimeTools)"
 );
-/// Fichier legacy propre à l'app (skipVersion, autoUpdate) — même nom que la version Python.
+/// Réglages propres à l'app (skipVersion, autoUpdate).
 const APP_SETTINGS_NAME: &str = "timetools-settings.json";
 const SHARED_SETTINGS_NAME: &str = "user-settings.json";
 const DEFAULT_ACCENT: &str = "#5c7cfa";
 const DISCORD_URL: &str = "https://discord.com/users/406891052516114442";
-/// Same list as the legacy Python version (host/crypto_donations.json).
-const CRYPTO_JSON: &str = include_str!("../../host/crypto_donations.json");
+/// Donation addresses, embedded at build time.
+const CRYPTO_JSON: &str = include_str!("../crypto_donations.json");
 
 // ---------------------------------------------------------------- settings
 
