@@ -9,7 +9,7 @@ Each release carries the installer only. No portable exe is published.
 | Asset | What it is |
 |:--|:--|
 | `TimeTools_<version>_x64-setup.exe` | **Recommended.** NSIS installer: per-user install (no admin), Start-menu shortcut, uninstaller. |
-| `TimeTools_2.2.0_x64-setup.zip` | **2.2.0 only.** The same installer inside a zip. TimeTools 2.0.2 and earlier only announce a new version when the release has a `TimeTools.exe` or a `.zip` asset; this zip lets them see 2.2.0. It contains no `TimeTools.exe`, so the old built-in updater (1.2.5 and earlier) stops with an error without replacing anything. It will be dropped from the next release. |
+| `TimeTools_2.2.0_x64-setup.zip` | **2.2.0 only.** The same installer inside a zip. TimeTools 2.0.2 and earlier only announce a new version when the release has a `TimeTools.exe` or a `.zip` asset; this zip lets them see 2.2.0. It contains no `TimeTools.exe`, so the old built-in updater (1.2.5 and earlier) stops with an error without replacing anything; it may leave the downloaded zip in `%TEMP%\timetools-upd-*`, which can be safely deleted. It will be dropped from the next release. |
 
 Updates are never downloaded by the app: when the optional version check finds a newer release, it only offers to open the release page.
 
