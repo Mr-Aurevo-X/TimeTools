@@ -24,12 +24,9 @@
       features:
         "Unix s/ms ↔ date, chrono + tours, 1–3 minuteries/alarmes (son optionnel), Pomodoro 25/5. 100% local.",
       privacy: "Détail légal, chemins locaux et options réseau : À propos.",
-      badgeFree: "100% gratuit",
       soundLabel: "Son système (alarmes)",
       legalFree: "100% gratuit",
       legalLocal:
-        "100% sans télémétrie — seule connexion : vérif. versions",
-      legalUpdates:
         "100% sans télémétrie — seule connexion : vérif. versions",
       aboutTitle: "À propos — TimeTools",
       aboutBody:
@@ -56,17 +53,10 @@
       aboutPathsIntro: "Identifie clairement quoi supprimer. Les préférences partagées Mr-Aurevo-X restent si d’autres apps les utilisent.",
       aboutPathCopied: "Chemin copié.",
       btnCopyPath: "Copier",
-      btnDisableUpdateCheck: "Désactiver la vérif. GitHub",
-      btnEnableUpdateCheck: "Réactiver la vérif. GitHub",
-      aboutNetNote: "100% local — seule connexion hors machine optionnelle : vérif. de version GitHub Releases.",
       btnClose: "Fermer",
       updateTitle: "Nouvelle version disponible",
       updateDetail: "v{local} → v{remote}",
-      btnUpdate: "Mettre à jour",
       btnLater: "Plus tard",
-      updateApplying: "Mise à jour des sources…",
-      updateDone: "Sources à jour — relancez Lancer.bat",
-      updateFail: "Mise à jour impossible",
       ready: "Prêt",
       tabHorodatage: "Horodatage",
       tabStopwatch: "Chronomètre",
@@ -123,12 +113,9 @@
       features:
         "Unix s/ms ↔ date, stopwatch + laps, 1–3 timers/alarms (optional sound), Pomodoro 25/5. 100% local.",
       privacy: "Legal details, local paths and network options: About.",
-      badgeFree: "100% free",
       soundLabel: "System sound (alarms)",
       legalFree: "100% free",
       legalLocal:
-        "100% no telemetry — only network: version check",
-      legalUpdates:
         "100% no telemetry — only network: version check",
       aboutTitle: "About — TimeTools",
       aboutBody:
@@ -155,17 +142,10 @@
       aboutPathsIntro: "Clear labels for what to remove. Shared Mr-Aurevo-X prefs stay if other apps use them.",
       aboutPathCopied: "Path copied.",
       btnCopyPath: "Copy",
-      btnDisableUpdateCheck: "Disable GitHub update check",
-      btnEnableUpdateCheck: "Enable GitHub update check",
-      aboutNetNote: "100% local — only optional off-machine call: GitHub Releases version check.",
       btnClose: "Close",
       updateTitle: "New version available",
       updateDetail: "v{local} → v{remote}",
-      btnUpdate: "Update",
       btnLater: "Later",
-      updateApplying: "Updating sources…",
-      updateDone: "Sources updated — relaunch Lancer.bat",
-      updateFail: "Update failed",
       ready: "Ready",
       tabHorodatage: "Timestamp",
       tabStopwatch: "Stopwatch",
@@ -699,7 +679,6 @@
     $("pomoReset").textContent = t("btnReset");
     $("pomoSkip").textContent = t("btnSkip");
     if ($("updateTitle")) $("updateTitle").textContent = t("updateTitle");
-    if ($("btnUpdateNow")) $("btnUpdateNow").textContent = t("btnUpdate");
     if ($("btnUpdateLater")) $("btnUpdateLater").textContent = t("btnLater");
   }
 
@@ -714,17 +693,8 @@
 
   function hideUpdateBanner() { if ($("updateBanner")) $("updateBanner").hidden = true; }
 
-  
-  let updateCheckEnabled = true;
-
-  
-  
   function aboutLangIsEn() {
-    try {
-      if (typeof suiteLang === "string") return suiteLang === "en";
-      if (typeof state !== "undefined" && state && state.lang === "en") return true;
-    } catch (_) {}
-    return false;
+    return suiteLang === "en";
   }
 
   async function refreshAboutLocalPaths(api) {
@@ -975,38 +945,6 @@
 
   async function refreshUpdateCheckButton(api) {
     try { await refreshGithubUpdateToggle(api); } catch (_) {}
-    // legacy button (if still present)
-
-    const btn = document.getElementById("btnToggleUpdateCheck");
-    const note = document.querySelector(".about-net");
-    if (!btn) return;
-    try {
-      if (api && api.get_update_prefs) {
-        const prefs = await api.get_update_prefs();
-        if (prefs && prefs.ok) updateCheckEnabled = prefs.checkUpdates !== false;
-      }
-    } catch (_) {}
-    btn.textContent = updateCheckEnabled
-      ? (typeof t === "function" ? t("btnDisableUpdateCheck") : "Désactiver la vérif. GitHub")
-      : (typeof t === "function" ? t("btnEnableUpdateCheck") : "Réactiver la vérif. GitHub");
-    if (note && typeof t === "function") note.textContent = t("aboutNetNote");
-    const repoLbl = document.querySelector('label[for="aboutRepoUrl"]');
-    const btnCopy = document.getElementById("btnCopyRepo");
-    if (repoLbl && typeof t === "function") repoLbl.textContent = t("aboutRepoLabel");
-    if (btnCopy && typeof t === "function") btnCopy.textContent = t("btnCopyRepo");
-  }
-
-  async function toggleUpdateCheck() {
-    const api = typeof apiReady === "function" ? await apiReady() : (window.pywebview && window.pywebview.api);
-    if (!api || !api.set_check_updates) return;
-    const next = !updateCheckEnabled;
-    try {
-      const res = await api.set_check_updates(next);
-      if (res && res.ok) updateCheckEnabled = res.checkUpdates !== false;
-    } catch (_) {}
-    await refreshUpdateCheckButton(api);
-    await fillAboutRepo(api);
-    await refreshAboutLocalPaths(api);
   }
 
   async function runUpdateCheck(api) {
@@ -1024,22 +962,6 @@
       window.__pendingReleaseUrl = info.htmlUrl || (info.repo ? `https://github.com/${info.repo}/releases/latest` : "");
       showUpdateBanner(info);
     } catch (_) {}
-  }
-
-  async function applyUpdateNow() {
-    const api = await apiReady();
-    if (!api || !api.apply_update) return;
-    $("btnUpdateNow").disabled = true;
-    setStatus(t("updateApplying"));
-    try {
-      const res = await api.apply_update();
-      if (res && res.ok && res.applied) { setStatus(t("updateDone")); hideUpdateBanner(); return; }
-      setStatus((res && res.error) || t("updateFail"));
-    } catch (e) {
-      setStatus(String((e && e.message) || e) || t("updateFail"));
-    } finally {
-      $("btnUpdateNow").disabled = false;
-    }
   }
 
   async function dismissUpdateLater() {
@@ -1090,7 +1012,6 @@
   $("btnCopyRepo")?.addEventListener("click", (ev) => { ev.preventDefault(); copyAboutRepo(); });
   $("aboutRepoUrl")?.addEventListener("focus", (ev) => { try { ev.target.select(); } catch (_) {} });
   if ($("btnOpenRelease")) $("btnOpenRelease").addEventListener("click", openReleaseInBrowser);
-  else if ($("btnUpdateNow")) $("btnUpdateNow").addEventListener("click", openReleaseInBrowser);
   if ($("btnUpdateLater")) $("btnUpdateLater").addEventListener("click", dismissUpdateLater);
 
   (async () => {
