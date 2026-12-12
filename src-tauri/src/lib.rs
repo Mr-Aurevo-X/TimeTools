@@ -27,7 +27,7 @@ const USER_AGENT: &str = concat!(
     env!("CARGO_PKG_VERSION"),
     " (+https://github.com/Mr-Aurevo-X/TimeTools)"
 );
-/// Réglages propres à l'app (skipVersion, autoUpdate).
+/// Réglages propres à l'app (skipVersion).
 const APP_SETTINGS_NAME: &str = "timetools-settings.json";
 const SHARED_SETTINGS_NAME: &str = "user-settings.json";
 const DEFAULT_ACCENT: &str = "#5c7cfa";
@@ -226,16 +226,6 @@ fn dismiss_update(version: Option<String>) -> Value {
     json!({ "ok": true, "skipVersion": null })
 }
 
-#[tauri::command]
-fn set_auto_update(enabled: Option<bool>) -> Value {
-    let enabled = enabled.unwrap_or(false);
-    merge_json_map(
-        &app_settings_path(),
-        patch(&[("autoUpdate", json!(enabled))]),
-    );
-    json!({ "ok": true, "autoUpdate": enabled })
-}
-
 // ---------------------------------------------------------------- version / updates
 
 fn normalize_version(raw: &str) -> String {
@@ -322,7 +312,7 @@ async fn check_for_update(app: AppHandle) -> Value {
         .trim()
         .to_string();
     let mut meta = json!({
-        "autoUpdate": settings.get("autoUpdate").and_then(Value::as_bool).unwrap_or(false),
+        "autoUpdate": false,
         "checkUpdates": true,
         "checkGithubUpdates": true,
         "mode": "installer",
@@ -437,23 +427,6 @@ async fn check_for_update(app: AppHandle) -> Value {
         }),
         &meta,
     )
-}
-
-/// L'installation en place n'existe plus : la mise à jour passe par le setup NSIS
-/// téléchargé depuis la page release (l'UI ouvre déjà cette page).
-#[tauri::command]
-fn apply_update() -> Value {
-    let error = if resolve_language() == "en" {
-        "Update: download the new installer from the GitHub Releases page."
-    } else {
-        "Mise à jour : téléchargez le nouvel installeur depuis la page GitHub Releases."
-    };
-    json!({
-        "ok": false,
-        "applied": false,
-        "error": error,
-        "htmlUrl": format!("https://github.com/{RELEASE_REPO}/releases/latest"),
-    })
 }
 
 // ---------------------------------------------------------------- links
@@ -747,10 +720,8 @@ pub fn run() {
             set_check_updates,
             get_update_prefs,
             dismiss_update,
-            set_auto_update,
             get_version,
             check_for_update,
-            apply_update,
             open_release_page,
             open_support_url,
             get_about_local_paths,

@@ -74,9 +74,7 @@
     set_check_updates: guard((enabled) => invoke("set_check_updates", { enabled: enabled !== false })),
     set_update_check_pref: guard((enabled) => invoke("set_check_updates", { enabled: enabled !== false })),
     check_for_update: guard(() => invoke("check_for_update")),
-    apply_update: guard(() => invoke("apply_update")),
     dismiss_update: guard((version) => invoke("dismiss_update", { version: version ? String(version) : null })),
-    set_auto_update: guard((enabled) => invoke("set_auto_update", { enabled: !!enabled })),
     open_release_page: guard((url) => invoke("open_release_page", { url: String(url || "") })),
     get_about_local_paths: guard(() => invoke("get_about_local_paths")),
 
