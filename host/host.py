@@ -1,11 +1,10 @@
-# Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Mr-Aurevo-X
 # Author: Mr-Aurevo-X · https://github.com/Mr-Aurevo-X
 
 """TimeTools — horodatage, chrono, minuteries & Pomodoro (100 % local).
 
 © 2026 Mr-Aurevo-X · TimeTools · 100% local · free · updates not guaranteed
-All rights reserved. Redistribution / reverse engineering without written consent forbidden.
 """
 # © 2026 Mr-Aurevo-X · TimeTools · 100% local · free · updates not guaranteed
 from __future__ import annotations

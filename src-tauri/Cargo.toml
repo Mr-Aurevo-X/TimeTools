@@ -1,12 +1,12 @@
-# Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Mr-Aurevo-X
 
 [package]
 name = "timetools"
 version = "2.1.1"
 description = "TimeTools, horodatage, chrono, minuteries et Pomodoro (100 % local)"
 authors = ["Mr-Aurevo-X"]
-license = "PolyForm-Noncommercial-1.0.0"
+license = "GPL-3.0-or-later"
 repository = "https://github.com/Mr-Aurevo-X/TimeTools"
 homepage = "https://github.com/Mr-Aurevo-X/TimeTools"
 edition = "2021"

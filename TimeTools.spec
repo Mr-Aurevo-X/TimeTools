@@ -1,6 +1,6 @@
 # -*- mode: python ; coding: utf-8 -*-
-# Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Mr-Aurevo-X
 # Legacy Python build only (see _legacy-python/README.md); the app is built with Tauri.
 
 a = Analysis(
