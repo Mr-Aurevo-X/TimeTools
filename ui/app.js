@@ -522,6 +522,9 @@
     { id: 1, min: 10, sec: 0, remaining: 600000, running: false, endTs: 0, done: false },
     { id: 2, min: 1, sec: 0, remaining: 60000, running: false, endTs: 0, done: false },
   ];
+  // Countdowns keep an end time on performance.now(), never Date.now(): a clock
+  // that jumps (NTP sync, daylight saving, manual change) must not shorten or
+  // stretch a running timer. The hourglass only listens to the monotonic sand.
   function timerRemaining(tm) { return tm.running ? Math.max(0, tm.endTs - performance.now()) : tm.remaining; }
   function clampInt(v, lo, hi) { let n = parseInt(v, 10); if (isNaN(n)) n = lo; return Math.max(lo, Math.min(hi, n)); }
   function renderTimers() {
