@@ -6,7 +6,7 @@ A local time toolkit for Windows: convert Unix timestamps and dates, run a stopw
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=flat-square)](LICENSE)
 ![Platform: Windows 10/11](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-informational?style=flat-square)
 
-![TimeTools](docs/screenshots/ui.png)
+![TimeTools, Timestamp tab in English](docs/screenshots/timestamp.jpg)
 
 ## Features
 
