@@ -53,6 +53,19 @@
       aboutPathsTitle: "Chemins locaux (désinstall / ménage)",
       aboutPathsIntro: "Identifie clairement quoi supprimer. Les préférences partagées Mr-Aurevo-X restent si d’autres apps les utilisent.",
       aboutPathCopied: "Chemin copié.",
+      weekShort: "sem.",
+      dayShort: "jour",
+      legalLoadFail: "Impossible de charger {file}",
+      winGroup: "Fenêtre",
+      winMinTitle: "Réduire",
+      winMaxTitle: "Agrandir",
+      winCloseTitle: "Fermer",
+      winCloseLabel: "fermer",
+      supportAria: "Soutien facultatif",
+      supportCrypto: "Dons crypto",
+      aboutRepoAria: "Dépôt GitHub",
+      btnCopyRepoTitle: "Copier le lien",
+      aboutLegalAria: "Documents légaux",
       btnCopyPath: "Copier",
       btnClose: "Fermer",
       updateTitle: "Nouvelle version disponible",
@@ -143,6 +156,19 @@
       aboutPathsTitle: "Local paths (uninstall / cleanup)",
       aboutPathsIntro: "Clear labels for what to remove. Shared Mr-Aurevo-X prefs stay if other apps use them.",
       aboutPathCopied: "Path copied.",
+      weekShort: "week",
+      dayShort: "day",
+      legalLoadFail: "Could not load {file}",
+      winGroup: "Window",
+      winMinTitle: "Minimize",
+      winMaxTitle: "Maximize",
+      winCloseTitle: "Close",
+      winCloseLabel: "close",
+      supportAria: "Optional support",
+      supportCrypto: "Crypto tips",
+      aboutRepoAria: "GitHub repository",
+      btnCopyRepoTitle: "Copy the link",
+      aboutLegalAria: "Legal documents",
       btnCopyPath: "Copy",
       btnClose: "Close",
       updateTitle: "New version available",
@@ -303,7 +329,7 @@
     );
     const doy = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) -
       Date.UTC(d.getFullYear(), 0, 0)) / 86400000);
-    return `${day} · ${suiteLang === "en" ? "week" : "sem."} ${week} · ${suiteLang === "en" ? "day" : "jour"} ${doy}`;
+    return `${day} · ${t("weekShort")} ${week} · ${t("dayShort")} ${doy}`;
   }
 
   function parseInput() {
@@ -741,7 +767,7 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "btn accent";
-      btn.textContent = typeof t === "function" ? t("btnCopyPath") : "Copier";
+      btn.textContent = t("btnCopyPath");
       btn.addEventListener("click", async (ev) => {
         ev.preventDefault();
         try {
@@ -754,7 +780,7 @@
           }
           if (pathHint) {
             pathHint.hidden = false;
-            pathHint.textContent = typeof t === "function" ? t("aboutPathCopied") : "Chemin copié.";
+            pathHint.textContent = t("aboutPathCopied");
             setTimeout(() => { pathHint.hidden = true; }, 1600);
           }
         } catch (_) {}
@@ -887,7 +913,7 @@
         const file = `${kind}.${lang}.md`;
         try {
           const res = await fetch(`legal/${file}`, { cache: "no-store" });
-          body.textContent = res.ok ? await res.text() : `Impossible de charger ${file}`;
+          body.textContent = res.ok ? await res.text() : t("legalLoadFail").replace("{file}", file);
           body.hidden = false;
         } catch (err) {
           body.textContent = String(err);
@@ -945,7 +971,7 @@
       }
       if (hint) {
         hint.hidden = false;
-        hint.textContent = typeof t === "function" ? t("aboutCopied") : "Lien copié.";
+        hint.textContent = t("aboutCopied");
         setTimeout(() => { hint.hidden = true; }, 1600);
       }
     } catch (_) {}

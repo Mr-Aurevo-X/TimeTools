@@ -443,10 +443,15 @@ async fn check_for_update(app: AppHandle) -> Value {
 /// téléchargé depuis la page release (l'UI ouvre déjà cette page).
 #[tauri::command]
 fn apply_update() -> Value {
+    let error = if resolve_language() == "en" {
+        "Update: download the new installer from the GitHub Releases page."
+    } else {
+        "Mise à jour : téléchargez le nouvel installeur depuis la page GitHub Releases."
+    };
     json!({
         "ok": false,
         "applied": false,
-        "error": "Mise à jour : téléchargez le nouvel installeur depuis la page GitHub Releases.",
+        "error": error,
         "htmlUrl": format!("https://github.com/{RELEASE_REPO}/releases/latest"),
     })
 }
