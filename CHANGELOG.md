@@ -10,6 +10,7 @@
 - Fix: the Discord and crypto tips buttons opened their target twice per click.
 - Fix: the window buttons (minimize, maximize, close) no longer start a resize when clicked near their edge; no resize edges while maximized; About and crypto tips dialogs are centred under the title bar.
 - English interface: window buttons, tooltips, accessibility labels, the crypto tips button, the week/day line and a few messages were still in French.
+- Fix: a legal text opened in About stayed in the old language after switching between French and English.
 - Tests: `npm test` checks that the French and English texts have the same keys.
 - Issues are welcome; pull requests are not accepted (issue templates added, the auto-close workflow removed).
 - Removed the old Python version (`host/`, `_legacy-python/`, `TimeTools.spec`, `requirements.txt`), unused since 2.1.0; it stays in the Git history. The donation list moved to `src-tauri/crypto_donations.json`.

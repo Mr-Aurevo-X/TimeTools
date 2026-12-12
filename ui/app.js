@@ -815,6 +815,9 @@
     try { if (typeof state !== "undefined" && state) state.lang = next; } catch (_) {}
     document.documentElement.lang = next;
     syncLangSwitch(next);
+    // A legal text opened before the switch is in the old language: close it.
+    const legalBody = document.getElementById("aboutLegalBody");
+    if (legalBody) { legalBody.hidden = true; legalBody.textContent = ""; }
     const suiteApi = window.MrAurevoXSuite || window.suite;
     if (suiteApi && typeof suiteApi.applyI18n === "function" && typeof SUITE_I18N !== "undefined") {
       suiteApi.applyI18n(next, SUITE_I18N);
