@@ -20,7 +20,11 @@ use tauri_plugin_opener::OpenerExt;
 const APP_NAME: &str = "TimeTools";
 const RELEASE_REPO: &str = "Mr-Aurevo-X/TimeTools";
 const API_LATEST: &str = "https://api.github.com/repos/Mr-Aurevo-X/TimeTools/releases/latest";
-const USER_AGENT: &str = concat!("TimeTools-Updater/", env!("CARGO_PKG_VERSION"), " (+https://github.com/Mr-Aurevo-X/TimeTools)");
+const USER_AGENT: &str = concat!(
+    "TimeTools-Updater/",
+    env!("CARGO_PKG_VERSION"),
+    " (+https://github.com/Mr-Aurevo-X/TimeTools)"
+);
 /// Fichier legacy propre à l'app (skipVersion, autoUpdate) — même nom que la version Python.
 const APP_SETTINGS_NAME: &str = "timetools-settings.json";
 const SHARED_SETTINGS_NAME: &str = "user-settings.json";
@@ -34,7 +38,9 @@ const CRYPTO_JSON: &str = include_str!("../../host/crypto_donations.json");
 fn mraurevox_dir() -> PathBuf {
     let base = std::env::var_os("LOCALAPPDATA")
         .map(PathBuf::from)
-        .or_else(|| std::env::var_os("USERPROFILE").map(|h| PathBuf::from(h).join("AppData").join("Local")))
+        .or_else(|| {
+            std::env::var_os("USERPROFILE").map(|h| PathBuf::from(h).join("AppData").join("Local"))
+        })
         .unwrap_or_else(|| PathBuf::from("."));
     base.join("Mr-Aurevo-X")
 }
@@ -48,7 +54,9 @@ fn app_settings_path() -> PathBuf {
 }
 
 fn read_json_map(path: &PathBuf) -> Map<String, Value> {
-    let Ok(text) = std::fs::read_to_string(path) else { return Map::new() };
+    let Ok(text) = std::fs::read_to_string(path) else {
+        return Map::new();
+    };
     let text = text.trim_start_matches('\u{feff}');
     match serde_json::from_str::<Value>(text) {
         Ok(Value::Object(m)) => m,
@@ -71,7 +79,10 @@ fn merge_json_map(path: &PathBuf, patch: Map<String, Value>) -> Map<String, Valu
 }
 
 fn patch(pairs: &[(&str, Value)]) -> Map<String, Value> {
-    pairs.iter().map(|(k, v)| (k.to_string(), v.clone())).collect()
+    pairs
+        .iter()
+        .map(|(k, v)| (k.to_string(), v.clone()))
+        .collect()
 }
 
 fn suite_setting(key: &str) -> Option<String> {
@@ -128,13 +139,19 @@ fn update_check_enabled() -> bool {
     match read_json_map(&shared_settings_path()).get("checkGithubUpdates") {
         Some(Value::Bool(b)) => *b,
         Some(Value::Null) | None => {
-            if read_json_map(&app_settings_path()).get("checkUpdates") == Some(&Value::Bool(false)) {
-                merge_json_map(&shared_settings_path(), patch(&[("checkGithubUpdates", json!(false))]));
+            if read_json_map(&app_settings_path()).get("checkUpdates") == Some(&Value::Bool(false))
+            {
+                merge_json_map(
+                    &shared_settings_path(),
+                    patch(&[("checkGithubUpdates", json!(false))]),
+                );
                 return false;
             }
             true
         }
-        Some(other) => !matches!(other, Value::Number(n) if n.as_f64() == Some(0.0)) && other != &json!(""),
+        Some(other) => {
+            !matches!(other, Value::Number(n) if n.as_f64() == Some(0.0)) && other != &json!("")
+        }
     }
 }
 
@@ -160,7 +177,11 @@ fn get_suite_theme() -> Value {
 
 #[tauri::command]
 fn set_suite_language(lang: Option<String>) -> Value {
-    let key = if lang.unwrap_or_default().trim().eq_ignore_ascii_case("en") { "en" } else { "fr" };
+    let key = if lang.unwrap_or_default().trim().eq_ignore_ascii_case("en") {
+        "en"
+    } else {
+        "fr"
+    };
     merge_json_map(&shared_settings_path(), patch(&[("language", json!(key))]));
     json!({ "ok": true, "language": key })
 }
@@ -168,7 +189,10 @@ fn set_suite_language(lang: Option<String>) -> Value {
 #[tauri::command]
 fn set_check_updates(enabled: Option<bool>) -> Value {
     let enabled = enabled.unwrap_or(true);
-    merge_json_map(&shared_settings_path(), patch(&[("checkGithubUpdates", json!(enabled))]));
+    merge_json_map(
+        &shared_settings_path(),
+        patch(&[("checkGithubUpdates", json!(enabled))]),
+    );
     json!({
         "ok": true,
         "checkGithubUpdates": enabled,
@@ -203,7 +227,10 @@ fn dismiss_update(version: Option<String>) -> Value {
 #[tauri::command]
 fn set_auto_update(enabled: Option<bool>) -> Value {
     let enabled = enabled.unwrap_or(false);
-    merge_json_map(&app_settings_path(), patch(&[("autoUpdate", json!(enabled))]));
+    merge_json_map(
+        &app_settings_path(),
+        patch(&[("autoUpdate", json!(enabled))]),
+    );
     json!({ "ok": true, "autoUpdate": enabled })
 }
 
@@ -211,18 +238,28 @@ fn set_auto_update(enabled: Option<bool>) -> Value {
 
 fn normalize_version(raw: &str) -> String {
     let s = raw.trim();
-    let s = s.strip_prefix('v').or_else(|| s.strip_prefix('V')).unwrap_or(s);
+    let s = s
+        .strip_prefix('v')
+        .or_else(|| s.strip_prefix('V'))
+        .unwrap_or(s);
     let end = s
         .char_indices()
         .find(|(_, c)| !(c.is_ascii_digit() || *c == '.'))
         .map(|(i, _)| i)
         .unwrap_or(s.len());
     let head = s[..end].trim_end_matches('.');
-    if head.is_empty() { s.to_string() } else { head.to_string() }
+    if head.is_empty() {
+        s.to_string()
+    } else {
+        head.to_string()
+    }
 }
 
 fn version_tuple(raw: &str) -> Vec<u64> {
-    let mut out: Vec<u64> = normalize_version(raw).split('.').map(|p| p.parse().unwrap_or(0)).collect();
+    let mut out: Vec<u64> = normalize_version(raw)
+        .split('.')
+        .map(|p| p.parse().unwrap_or(0))
+        .collect();
     while out.len() < 3 {
         out.push(0);
     }
@@ -245,7 +282,12 @@ fn get_version(app: AppHandle) -> Value {
 /// Asset de release attendu : l'installeur NSIS (`*-setup.exe`), sinon un .exe ou un .zip.
 fn pick_asset(release: &Value) -> Option<&Value> {
     let assets = release.get("assets")?.as_array()?;
-    let name = |a: &Value| a.get("name").and_then(Value::as_str).unwrap_or("").to_lowercase();
+    let name = |a: &Value| {
+        a.get("name")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_lowercase()
+    };
     assets
         .iter()
         .find(|a| name(a).ends_with("-setup.exe"))
@@ -266,7 +308,12 @@ async fn check_for_update(app: AppHandle) -> Value {
         });
     }
     let settings = read_json_map(&app_settings_path());
-    let skipped = settings.get("skipVersion").and_then(Value::as_str).unwrap_or("").trim().to_string();
+    let skipped = settings
+        .get("skipVersion")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .trim()
+        .to_string();
     let mut meta = json!({
         "autoUpdate": settings.get("autoUpdate").and_then(Value::as_bool).unwrap_or(false),
         "checkUpdates": true,
@@ -284,32 +331,59 @@ async fn check_for_update(app: AppHandle) -> Value {
         v
     };
 
-    let client = match reqwest::Client::builder().user_agent(USER_AGENT).timeout(Duration::from_secs(20)).build() {
+    let client = match reqwest::Client::builder()
+        .user_agent(USER_AGENT)
+        .timeout(Duration::from_secs(20))
+        .build()
+    {
         Ok(c) => c,
-        Err(e) => return with_meta(json!({ "ok": false, "updateAvailable": false, "local": local, "remote": null, "error": e.to_string() }), &meta),
+        Err(e) => {
+            return with_meta(
+                json!({ "ok": false, "updateAvailable": false, "local": local, "remote": null, "error": e.to_string() }),
+                &meta,
+            )
+        }
     };
     let mut req = client
         .get(API_LATEST)
         .header("Accept", "application/vnd.github+json")
         .header("X-GitHub-Api-Version", "2022-11-28");
-    let token = std::env::var("GITHUB_TOKEN").or_else(|_| std::env::var("GH_TOKEN")).unwrap_or_default();
+    let token = std::env::var("GITHUB_TOKEN")
+        .or_else(|_| std::env::var("GH_TOKEN"))
+        .unwrap_or_default();
     if !token.trim().is_empty() {
         req = req.bearer_auth(token.trim());
     }
     let resp = match req.send().await {
         Ok(r) => r,
-        Err(e) => return with_meta(json!({ "ok": false, "updateAvailable": false, "local": local, "remote": null, "error": e.to_string() }), &meta),
+        Err(e) => {
+            return with_meta(
+                json!({ "ok": false, "updateAvailable": false, "local": local, "remote": null, "error": e.to_string() }),
+                &meta,
+            )
+        }
     };
     let status = resp.status();
     if status.as_u16() == 404 {
-        return with_meta(json!({ "ok": true, "updateAvailable": false, "local": local, "remote": null, "error": null, "reason": "no_releases" }), &meta);
+        return with_meta(
+            json!({ "ok": true, "updateAvailable": false, "local": local, "remote": null, "error": null, "reason": "no_releases" }),
+            &meta,
+        );
     }
     if !status.is_success() {
-        return with_meta(json!({ "ok": false, "updateAvailable": false, "local": local, "remote": null, "error": format!("HTTP {}", status.as_u16()) }), &meta);
+        return with_meta(
+            json!({ "ok": false, "updateAvailable": false, "local": local, "remote": null, "error": format!("HTTP {}", status.as_u16()) }),
+            &meta,
+        );
     }
     let release: Value = match resp.json().await {
         Ok(v) => v,
-        Err(e) => return with_meta(json!({ "ok": false, "updateAvailable": false, "local": local, "remote": null, "error": e.to_string() }), &meta),
+        Err(e) => {
+            return with_meta(
+                json!({ "ok": false, "updateAvailable": false, "local": local, "remote": null, "error": e.to_string() }),
+                &meta,
+            )
+        }
     };
 
     let tag = release
@@ -323,14 +397,27 @@ async fn check_for_update(app: AppHandle) -> Value {
     let asset = pick_asset(&release);
     let newer = !remote.is_empty() && is_newer(&remote, &local);
     let mut available = newer && asset.is_some();
-    let err = if asset.is_some() || !newer { Value::Null } else { json!("no_asset") };
+    let err = if asset.is_some() || !newer {
+        Value::Null
+    } else {
+        json!("no_asset")
+    };
     if !skipped.is_empty() && normalize_version(&skipped) == remote {
         available = false;
     }
-    let body: String = release.get("body").and_then(Value::as_str).unwrap_or("").chars().take(2000).collect();
+    let body: String = release
+        .get("body")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .chars()
+        .take(2000)
+        .collect();
     let get = |a: Option<&Value>, k: &str| a.and_then(|a| a.get(k)).cloned().unwrap_or(Value::Null);
     if let Some(m) = meta.as_object_mut() {
-        m.insert("zipballUrl".into(), release.get("zipball_url").cloned().unwrap_or(Value::Null));
+        m.insert(
+            "zipballUrl".into(),
+            release.get("zipball_url").cloned().unwrap_or(Value::Null),
+        );
     }
     with_meta(
         json!({
@@ -372,9 +459,17 @@ fn host_of(u: &url::Url) -> String {
 #[tauri::command]
 fn open_release_page(app: AppHandle, url: Option<String>) -> Value {
     let raw = url.unwrap_or_default().trim().to_string();
-    let raw = if raw.is_empty() { format!("https://github.com/{RELEASE_REPO}/releases/latest") } else { raw };
+    let raw = if raw.is_empty() {
+        format!("https://github.com/{RELEASE_REPO}/releases/latest")
+    } else {
+        raw
+    };
     let ok = url::Url::parse(&raw).ok().is_some_and(|u| {
-        let org = u.path_segments().and_then(|mut s| s.next()).unwrap_or("").to_lowercase();
+        let org = u
+            .path_segments()
+            .and_then(|mut s| s.next())
+            .unwrap_or("")
+            .to_lowercase();
         u.scheme() == "https"
             && matches!(host_of(&u).as_str(), "github.com" | "www.github.com")
             && org == "mr-aurevo-x"
@@ -396,7 +491,9 @@ fn open_support_url(app: AppHandle, kind: Option<String>) -> Value {
         "discord" => DISCORD_URL,
         _ => return json!({ "ok": false, "error": format!("unknown support kind: {key:?}") }),
     };
-    let allowed = url::Url::parse(url).ok().is_some_and(|u| u.scheme() == "https" && host_of(&u) == "discord.com");
+    let allowed = url::Url::parse(url)
+        .ok()
+        .is_some_and(|u| u.scheme() == "https" && host_of(&u) == "discord.com");
     if !allowed {
         return json!({ "ok": false, "error": "support URL rejected" });
     }
@@ -411,7 +508,10 @@ fn open_support_url(app: AppHandle, kind: Option<String>) -> Value {
 #[tauri::command]
 fn get_about_local_paths(app: AppHandle) -> Value {
     let mut paths = Vec::new();
-    if let Some(dir) = std::env::current_exe().ok().and_then(|p| p.parent().map(PathBuf::from)) {
+    if let Some(dir) = std::env::current_exe()
+        .ok()
+        .and_then(|p| p.parent().map(PathBuf::from))
+    {
         paths.push(json!({
             "id": "app",
             "label": "Installation (dossier de l’application)",
@@ -454,9 +554,19 @@ fn get_about_local_paths(app: AppHandle) -> Value {
 
 fn crypto_assets() -> Vec<Value> {
     let text = CRYPTO_JSON.trim_start_matches('\u{feff}');
-    let Ok(data) = serde_json::from_str::<Value>(text) else { return Vec::new() };
-    let Some(rows) = data.get("assets").and_then(Value::as_array) else { return Vec::new() };
-    let s = |row: &Value, k: &str| row.get(k).and_then(Value::as_str).unwrap_or("").trim().to_string();
+    let Ok(data) = serde_json::from_str::<Value>(text) else {
+        return Vec::new();
+    };
+    let Some(rows) = data.get("assets").and_then(Value::as_array) else {
+        return Vec::new();
+    };
+    let s = |row: &Value, k: &str| {
+        row.get(k)
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .trim()
+            .to_string()
+    };
     rows.iter()
         .filter_map(|row| {
             let id = s(row, "id").to_lowercase();
@@ -502,7 +612,11 @@ fn copy_crypto_address(id: Option<String>) -> Value {
     }
     let chars: Vec<char> = address.chars().collect();
     let preview = if chars.len() > 16 {
-        format!("{}...{}", chars[..8].iter().collect::<String>(), chars[chars.len() - 6..].iter().collect::<String>())
+        format!(
+            "{}...{}",
+            chars[..8].iter().collect::<String>(),
+            chars[chars.len() - 6..].iter().collect::<String>()
+        )
     } else {
         address.clone()
     };
@@ -660,12 +774,17 @@ mod tests {
     fn crypto_catalog_loads() {
         let assets = crypto_assets();
         assert!(!assets.is_empty());
-        assert!(assets.iter().all(|a| a["id"].as_str().is_some_and(|s| !s.is_empty())));
+        assert!(assets
+            .iter()
+            .all(|a| a["id"].as_str().is_some_and(|s| !s.is_empty())));
     }
 
     #[test]
     fn asset_prefers_setup() {
         let rel = json!({ "assets": [ { "name": "TimeTools.zip" }, { "name": "TimeTools_2.1.0_x64-setup.exe" } ] });
-        assert_eq!(pick_asset(&rel).unwrap()["name"], "TimeTools_2.1.0_x64-setup.exe");
+        assert_eq!(
+            pick_asset(&rel).unwrap()["name"],
+            "TimeTools_2.1.0_x64-setup.exe"
+        );
     }
 }
