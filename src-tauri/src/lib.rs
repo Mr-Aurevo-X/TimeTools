@@ -19,6 +19,8 @@ use tauri_plugin_opener::OpenerExt;
 
 const APP_NAME: &str = "TimeTools";
 const RELEASE_REPO: &str = "Mr-Aurevo-X/TimeTools";
+/// Origin of this build, shown in the About box. Forks should change it (TRADEMARK.md).
+const BUILD_ORIGIN: &str = "mr-aurevo-x/timetools";
 const API_LATEST: &str = "https://api.github.com/repos/Mr-Aurevo-X/TimeTools/releases/latest";
 const USER_AGENT: &str = concat!(
     "TimeTools-Updater/",
@@ -276,7 +278,12 @@ fn local_version(app: &AppHandle) -> String {
 
 #[tauri::command]
 fn get_version(app: AppHandle) -> Value {
-    json!({ "ok": true, "version": local_version(&app), "repo": RELEASE_REPO })
+    json!({
+        "ok": true,
+        "version": local_version(&app),
+        "repo": RELEASE_REPO,
+        "origin": BUILD_ORIGIN,
+    })
 }
 
 /// Asset de release attendu : l'installeur NSIS (`*-setup.exe`), sinon un .exe ou un .zip.
