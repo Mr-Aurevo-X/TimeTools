@@ -15,6 +15,7 @@
 - Issues are welcome; pull requests are not accepted (issue templates added, the auto-close workflow removed).
 - Removed the old Python version (`host/`, `_legacy-python/`, `TimeTools.spec`, `requirements.txt`), unused since 2.1.0; it stays in the Git history. The donation list moved to `src-tauri/crypto_donations.json`.
 - Removed two backend commands the page could still call but no longer used: `apply_update` and `set_auto_update`.
+- Releases now carry the installer only, no portable `TimeTools.exe`. For 2.2.0 only, a zip holding the installer is attached so that versions 2.0.2 and earlier are told about the update.
 - The build script no longer syncs the UI kit from a folder outside the repository.
 
 ## 2.1.1 and earlier

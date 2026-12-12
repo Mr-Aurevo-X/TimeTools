@@ -4,12 +4,12 @@ TimeTools ships through the GitHub Releases of this repository:
 
 **https://github.com/Mr-Aurevo-X/TimeTools/releases**
 
-Each release carries:
+Each release carries the installer only. No portable exe is published.
 
 | Asset | What it is |
 |:--|:--|
 | `TimeTools_<version>_x64-setup.exe` | **Recommended.** NSIS installer: per-user install (no admin), Start-menu shortcut, uninstaller. |
-| `TimeTools.exe` | Portable build of the same version (no install), also kept so that older TimeTools versions (≤ 2.0.2), whose update check looks for this file name, are told a new version exists. |
+| `TimeTools_2.2.0_x64-setup.zip` | **2.2.0 only.** The same installer inside a zip. TimeTools 2.0.2 and earlier only announce a new version when the release has a `TimeTools.exe` or a `.zip` asset; this zip lets them see 2.2.0. It contains no `TimeTools.exe`, so the old built-in updater (1.2.5 and earlier) stops with an error without replacing anything. It will be dropped from the next release. |
 
 Updates are never downloaded by the app: when the optional version check finds a newer release, it only offers to open the release page.
 

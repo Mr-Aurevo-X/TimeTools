@@ -26,7 +26,6 @@ TimeTools replaces two earlier tools by the same author, EpochClock and Stopwatc
 Get the latest version from [Releases](https://github.com/Mr-Aurevo-X/TimeTools/releases/latest):
 
 - **`TimeTools_<version>_x64-setup.exe`**: the installer. It installs for the current user, without administrator rights, and adds a Start menu shortcut. Uninstall it from Windows Settings › Apps. To update, run the newer installer: your preferences are kept.
-- **`TimeTools.exe`**: the same app as a single portable file, with no install.
 
 Check the download against the SHA-256 published with the release:
 
