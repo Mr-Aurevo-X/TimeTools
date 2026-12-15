@@ -167,7 +167,7 @@
       supportAria: "Optional support",
       supportCrypto: "Crypto tips",
       aboutRepoAria: "GitHub repository",
-      btnCopyRepoTitle: "Copy the link",
+      btnCopyRepoTitle: "Copy link",
       aboutLegalAria: "Legal documents",
       btnCopyPath: "Copy",
       btnClose: "Close",
