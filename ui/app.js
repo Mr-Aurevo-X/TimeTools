@@ -225,6 +225,9 @@
 
   let suiteLang = "fr";
   const t = (key) => (SUITE_I18N[suiteLang] && SUITE_I18N[suiteLang][key]) || SUITE_I18N.fr[key] || key;
+  const esc = (s) => String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
   const $ = (id) => document.getElementById(id);
   const setStatus = (msg) => {
@@ -536,7 +539,7 @@
     ol.innerHTML = "";
     sw.laps.forEach((l, i) => {
       const li = document.createElement("li");
-      li.innerHTML = `<span class="lap-n">${t("lap")} ${i + 1}</span>` +
+      li.innerHTML = `<span class="lap-n">${t("lap")} ${esc(i + 1)}</span>` +
         `<span class="lap-delta">+${fmtStopwatch(l.delta)}</span>` +
         `<span class="lap-total">${fmtStopwatch(l.total)}</span>`;
       ol.appendChild(li);
@@ -562,15 +565,15 @@
       const card = document.createElement("div");
       card.className = "panel timer-card" + (tm.done ? " done" : "");
       card.innerHTML =
-        `<div class="timer-head">${t("timerTitle")} ${tm.id + 1}</div>` +
-        `<div class="timer-display" id="td-${tm.id}">${fmtCountdown(timerRemaining(tm))}</div>` +
+        `<div class="timer-head">${t("timerTitle")} ${esc(tm.id + 1)}</div>` +
+        `<div class="timer-display" id="td-${esc(tm.id)}">${fmtCountdown(timerRemaining(tm))}</div>` +
         `<div class="timer-inputs">` +
-          `<label><input type="number" min="0" max="99" value="${tm.min}" id="tm-min-${tm.id}" /> <span>${t("minutes")}</span></label>` +
-          `<label><input type="number" min="0" max="59" value="${tm.sec}" id="tm-sec-${tm.id}" /> <span>${t("seconds")}</span></label>` +
+          `<label><input type="number" min="0" max="99" value="${esc(tm.min)}" id="tm-min-${esc(tm.id)}" /> <span>${t("minutes")}</span></label>` +
+          `<label><input type="number" min="0" max="59" value="${esc(tm.sec)}" id="tm-sec-${esc(tm.id)}" /> <span>${t("seconds")}</span></label>` +
         `</div>` +
         `<div class="toolbar">` +
-          `<button type="button" class="btn accent" id="tm-start-${tm.id}">${tm.running ? t("btnPause") : t("btnStart")}</button>` +
-          `<button type="button" class="btn" id="tm-reset-${tm.id}">${t("btnReset")}</button>` +
+          `<button type="button" class="btn accent" id="tm-start-${esc(tm.id)}">${tm.running ? t("btnPause") : t("btnStart")}</button>` +
+          `<button type="button" class="btn" id="tm-reset-${esc(tm.id)}">${t("btnReset")}</button>` +
         `</div>`;
       grid.appendChild(card);
       $(`tm-start-${tm.id}`).addEventListener("click", () => toggleTimer(tm.id));
