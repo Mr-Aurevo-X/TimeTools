@@ -355,20 +355,28 @@
   }
 
   // Milliseconds of a date text, NaN when it is not a date or does not exist. Without a zone it is local time.
-  function parseDateString(s) {
-    if (/^[+-]\d{6}-\d{2}-\d{2}T/.test(s)) return Date.parse(s); // years above 9999, as in the ISO row
-    if (/^\d{4}-\d{2}$/.test(s)) return parseDateString(`${s}-01`);
-    const ymd = /^(\d{4})(\s*[-\/.]\s*|\s+)(\d{1,2})\2(\d{1,2})(?!\d)\.?(.*)$/.exec(s);
-    const dmy = /^(\d{1,2})(\s*[-\/.]\s*|\s+)(\d{1,2})\2(\d{4}|\d{2})(?!\d)\.?(.*)$/.exec(s);
-    if (!ymd && !dmy) return parseNamedMonth(s);
+  function parseDateString(raw) {
+    let s = raw.replace(/\s+/g, " ").trim();
+    if (s.length > 100) return NaN; // no date is that long, and the patterns below would be slow on a pasted page
+    const first = timeIn(s);
+    if (first && first.index === 0) s = `${s.slice(first[0].length).replace(/^[ ,]+/, "")} ${first[0]}`; // "10:00 2024-03-05"
+    if (/^\d{4}-\d{2}$/.test(s)) s += "-01";
+    // Words may come before the date ("Tue, 2024-03-05"), but not a zone: it would be lost.
+    const digits = s.replace(/^\p{L}\D*[ :](?=\d)/u, (words) => (/(?<!\p{L})(z|utc?|gmt|[ecmp][sd]t)(?!\p{L})/iu.test(words) ? words : ""));
+    const ymd = /^([+-]\d{6}|\d{4})( ?[-\/.] ?| )(\d{1,2})\2(\d{1,2})(?!\d)\.?(.*)$/.exec(digits);
+    const dmy = /^(\d{1,2})( ?[-\/.] ?| )(\d{1,2})\2(\d{4}|\d{2})(?!\d)\.?(.*)$/.exec(digits);
+    const found = ymd || dmy;
+    if (!found || (digits !== s && found[2] === " ")) return parseNamedMonth(s);
     let year;
     let month;
     let day;
     if (ymd) {
       [year, month, day] = [ymd[1], ymd[3], ymd[4]].map(Number);
+    } else if (dmy[1] > 31 && dmy[4].length === 2) { // "99-12-31"
+      [year, month, day] = [Number(dmy[1]) + (dmy[1] < 50 ? 2000 : 1900), Number(dmy[3]), Number(dmy[4])];
     } else {
       const shortYear = dmy[4].length === 2;
-      year = Number(dmy[4]) + (!shortYear ? 0 : dmy[4] < "50" ? 2000 : 1900);
+      year = Number(dmy[4]) + (!shortYear ? 0 : dmy[4] < 50 ? 2000 : 1900);
       // Day first in French, month first in English, unless only the other order can be a date (4/30/2024).
       [day, month] = (suiteLang === "en" ? [dmy[3], dmy[1]] : [dmy[1], dmy[3]]).map(Number);
       if (month > 12 && !(shortYear && suiteLang === "en")) [day, month] = [month, day]; // 24-03-05 may start with the year
@@ -378,13 +386,13 @@
     if (d.getMonth() !== month - 1 || d.getDate() !== day) return NaN;
 
     // After the day: a time, a zone, both or nothing.
-    const rest = (ymd || dmy)[5];
+    const rest = found[5];
     const time = timeIn(rest);
     const around = time ? `${rest.slice(0, time.index)} ${rest.slice(time.index + time[0].length)}` : rest;
-    const zone = /^(T|[,\s]+)?\s*(z|utc?|gmt|[ecmp][sd]t)?\s*(?:([+-]\d{1,2})(?::?(\d{2}))?)?\s*(?:\([^)]*\))?\s*$/i.exec(around);
+    const zone = /^(T|[, ]+)? *(z|utc?|gmt|[ecmp][sd]t)? *(?:([+-]\d{1,2})(?::?(\d{2}))?)? *(?:\([^)]*\))? *$/i.exec(around);
     if (!zone || (time && time.index === 0)) return NaN;
     if (/T/i.test(zone[1] || "") && !(time && time.index === 1)) return NaN;
-    if (!time && zone[3] && !zone[2] && !zone[4]) return NaN; // "2024-03-05-10" is not an offset
+    if (!time && zone[3] && !zone[2] && !(zone[3][0] === "+" && zone[4])) return NaN; // "2024-03-05-10:00" is not an offset
     const [hh, mm, ss, ms] = time
       ? [time[1], time[2], time[3] || 0, (time[4] || "").padEnd(3, "0").slice(0, 3)].map(Number)
       : [0, 0, 0, 0];

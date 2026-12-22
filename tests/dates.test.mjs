@@ -149,13 +149,47 @@ test("a time skipped by the clock change is refused", () => {
 });
 
 test("words and numbers that are not a date are refused", () => {
-  for (const s of ["hello 5", "version 1.2", "item 2024", "room 101", "Order 12345", "foo 2024-03-05", "margin 5", "April 5", "April 24", "24-03-05", "5 March 2024 foo"]) {
+  for (const s of ["hello 5", "version 1.2", "item 2024", "room 101", "Order 12345", "margin 5", "1/2/3", "April 5", "April 24", "24-03-05", "5 March 2024 foo"]) {
     assert.equal(page("en").typed(s), null, s);
   }
   assert.equal(ymd(page("fr").typed("mardi 5 mars 2024")), "2024-3-5");
   assert.equal(ymd(page("en").typed("5 Mar 24")), "2024-3-5");
   assert.equal(ymd(page("en").typed("2024-Apr-30")), "2024-4-30");
   assert.equal(ymd(page("en").typed("2024-03")), "2024-3-1"); // local, like a full ISO date
+});
+
+test("words or the time may come before a date in digits", () => {
+  const p = page("en");
+  const at = (s) => p.typed(s)?.getTime();
+  const ten = new Date(2024, 2, 5, 10).getTime();
+  for (const s of ["Tue, 2024-03-05 10:00", "Tuesday 3/5/2024 10:00", "Date: 2024-03-05 10:00", "10:00 2024-03-05", "10:00 AM, 3/5/2024", "10:00:00 5 Mar 2024"]) {
+    assert.equal(at(s), ten, s);
+  }
+  assert.equal(ymd(page("fr").typed("mardi 5/3/2024")), "2024-3-5");
+  for (const s of ["99-12-31", "99. 12. 31."]) assert.equal(ymd(p.typed(s)), "1999-12-31", s); // 99 can only be a year
+  for (const s of ["UTC 2024-03-05 10:00", "10:00 UTC 2024-03-05"]) { // the zone counts, or the text is refused
+    assert.ok([undefined, Date.UTC(2024, 2, 5, 10)].includes(at(s)), s);
+  }
+});
+
+test("an offset stuck to a day is refused, and long years are checked like the others", () => {
+  for (const s of ["2024-03-05-10:00", "2024-03-05-10", "+012345-02-30T00:00:00Z", "+012345-03-05T10:60:00Z"]) assert.equal(typed(s), null, s);
+  assert.equal(typed("+012345-02-28T00:00:00.000Z").toISOString(), "+012345-02-28T00:00:00.000Z");
+  assert.equal(typed("-000001-12-31T10:00:00.000Z").toISOString(), "-000001-12-31T10:00:00.000Z");
+});
+
+test("a very long pasted text does not freeze the page", () => {
+  const n = 100000;
+  const started = Date.now();
+  for (const s of [
+    `2024-03-05${" ".repeat(n)}x`, `2024-03-05 10:00${"\t".repeat(n)}x`, `2024-03-05${", ".repeat(n)}x`, "(".repeat(n), `Mar 5 2024${" (".repeat(n)}`,
+    `Mar${" 5".repeat(n)}`, "1:".repeat(n), "a ".repeat(n), "1-".repeat(n), `2024-03-05 (${")(".repeat(n)}`,
+  ]) {
+    assert.equal(typed(s), null);
+    assert.equal(parsePickValue(s), null);
+  }
+  assert.equal(ymd(typed(`2024-03-05${" ".repeat(n)}10:00`)), "2024-3-5");
+  assert.ok(Date.now() - started < 2000, `${Date.now() - started} ms`);
 });
 
 test("switching the language leaves alone what reads the same in both", () => {
