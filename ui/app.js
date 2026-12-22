@@ -356,17 +356,20 @@
 
   // Milliseconds of a date text, NaN when it is not a date or does not exist. Without a zone it is local time.
   function parseDateString(raw) {
-    let s = raw.replace(/\s+/g, " ").trim();
+    const s = raw.replace(/\s+/g, " ").trim();
     if (s.length > 100) return NaN; // no date is that long, and the patterns below would be slow on a pasted page
-    const first = timeIn(s);
-    if (first && first.index === 0) s = `${s.slice(first[0].length).replace(/^[ ,]+/, "")} ${first[0]}`; // "10:00 2024-03-05"
-    if (/^\d{4}-\d{2}$/.test(s)) s += "-01";
-    // Words may come before the date ("Tue, 2024-03-05"), but not a zone: it would be lost.
-    const digits = s.replace(/^\p{L}\D*[ :](?=\d)/u, (words) => (/(?<!\p{L})(z|utc?|gmt|[ecmp][sd]t)(?!\p{L})/iu.test(words) ? words : ""));
-    const ymd = /^([+-]\d{6}|\d{4})( ?[-\/.] ?| )(\d{1,2})\2(\d{1,2})(?!\d)\.?(.*)$/.exec(digits);
+    // Words may come before the date ("Tue, 2024-03-05"). A zone or a month among them counts: they are kept.
+    const meaning = /(?<!\p{L})((z|utc?|gmt|[ecmp][sd]t)(?!\p{L})|jan|feb|mar(?!di)|apr|may|jun|jul|aug|sep|oct|nov|dec)/iu;
+    const noWords = s.replace(/^\p{L}\D*[ :](?=\d)/u, (words) => (meaning.test(words) ? words : ""));
+    // A time, then a zone, may come first too: "10:00 UTC 2024-03-05" is read as "2024-03-05 10:00 UTC".
+    const first = timeIn(noWords);
+    const digits = (first && first.index === 0 ? `${noWords.slice(first[0].length).replace(/^[ ,]+/, "")} ${first[0]}` : noWords)
+      .replace(/^((?:z|utc?|gmt|[ecmp][sd]t)(?: ?[+-]\d{1,2}(?::?\d{2})?)?)[ ,]+(?=\d)(.*)$/i, "$2 $1")
+      .replace(/^\d{4}-\d{2}$/, "$&-01");
+    const ymd = /^(\+\d{6}|-(?!0{6})\d{6}|\d{4})( ?[-\/.] ?| )(\d{1,2})\2(\d{1,2})(?!\d)\.?(.*)$/.exec(digits);
     const dmy = /^(\d{1,2})( ?[-\/.] ?| )(\d{1,2})\2(\d{4}|\d{2})(?!\d)\.?(.*)$/.exec(digits);
     const found = ymd || dmy;
-    if (!found || (digits !== s && found[2] === " ")) return parseNamedMonth(s);
+    if (!found || (noWords !== s && found[2] === " ")) return parseNamedMonth(s);
     let year;
     let month;
     let day;

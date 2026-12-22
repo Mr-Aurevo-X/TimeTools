@@ -167,9 +167,11 @@ test("words or the time may come before a date in digits", () => {
   }
   assert.equal(ymd(page("fr").typed("mardi 5/3/2024")), "2024-3-5");
   for (const s of ["99-12-31", "99. 12. 31."]) assert.equal(ymd(p.typed(s)), "1999-12-31", s); // 99 can only be a year
-  for (const s of ["UTC 2024-03-05 10:00", "10:00 UTC 2024-03-05"]) { // the zone counts, or the text is refused
-    assert.ok([undefined, Date.UTC(2024, 2, 5, 10)].includes(at(s)), s);
+  for (const s of ["Tue 10:00 2024-03-05", "Tue, 10:00 AM 3/5/2024"]) assert.equal(at(s), ten, s);
+  for (const s of ["UTC 2024-03-05 10:00", "10:00 UTC 2024-03-05", "10:00 Z 3/5/2024", "12:00 GMT+2 2024-03-05", "2:00 PST 2024-03-05", "12:00 +0200 2024-03-05"]) {
+    assert.equal(at(s), Date.UTC(2024, 2, 5, 10), s); // the zone counts
   }
+  for (const s of ["Feb 2024-03-05", "March 5/3/2024", "-000000-01-01T00:00:00Z"]) assert.equal(p.typed(s), null, s);
 });
 
 test("an offset stuck to a day is refused, and long years are checked like the others", () => {
