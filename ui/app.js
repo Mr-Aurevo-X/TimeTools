@@ -339,29 +339,50 @@
     return Math.floor(d.getTime() / 1000);
   }
 
-  // ISO date: a nonexistent day is refused, and a date without time is local like one with a time.
+  // The time of a date text and its zone, in the forms Date.parse reads: "22:15", "10:15:30.5 PM", "10:00 GMT+2".
+  function timeIn(s) {
+    return /(\d{1,2}):(\d{1,2})(?::(\d{1,2})(?:\.(\d+))?)?\s*(am|pm)?(\s*(?:z|utc?|gmt|[ecmp][sd]t)?\s*(?:[+-]\d{1,2}(?::?\d{2})?)?\s*(?:\([^)]*\))?)/i.exec(s);
+  }
+
+  // Milliseconds of a date text, NaN when the day or the time does not exist. Without a zone it is local time.
   function parseDateString(s) {
-    const m = /^(\d{4})-(\d{2})-(\d{2})(.*)$/.exec(s);
-    if (!m) return parseFreeDate(s);
-    const year = Number(m[1]);
-    const month = Number(m[2]);
-    const day = Number(m[3]);
-    // setFullYear: the Date constructor reads years 0 to 99 as 1900 to 1999.
-    const local = new Date(2000, 0, 1);
-    local.setFullYear(year, month - 1, day);
-    if (month < 1 || month > 12 || day < 1 || local.getMonth() !== month - 1 || local.getDate() !== day) return NaN;
-    if (m[4] === "") return local.getTime();
-    if (!/^[T ]\d{1,2}:\d{2}(:\d{2}(\.\d+)?)?\s*(am|pm)?\s*(Z|UTC|GMT)?\s*([+-]\d{2}:?\d{2})?$/i.test(m[4])) return NaN;
-    const parsed = Date.parse(s);
-    return isNaN(parsed) ? Date.parse(s.replace(" ", "T")) : parsed;
+    const ymd = /^(\d{4})([-\/.])(\d{1,2})\2(\d{1,2})(?!\d)(.*)$/.exec(s);
+    const dmy = /^(\d{1,2})([-\/.])(\d{1,2})\2(\d{4}|\d{2})(?!\d)(.*)$/.exec(s);
+    if (!ymd && !dmy) return parseFreeDate(s);
+    let year;
+    let month;
+    let day;
+    if (ymd) {
+      [year, month, day] = [ymd[1], ymd[3], ymd[4]].map(Number);
+    } else {
+      year = Number(dmy[4]);
+      if (dmy[4].length === 2) year += year < 50 ? 2000 : 1900;
+      // Day first in French, month first in English, unless only the other order can be a date (4/30/2024).
+      [day, month] = (suiteLang === "en" ? [dmy[3], dmy[1]] : [dmy[1], dmy[3]]).map(Number);
+      if (month > 12) [day, month] = [month, day];
+    }
+    const d = new Date(2000, 0, 1);
+    d.setFullYear(year, month - 1, day); // the constructor reads years 0 to 99 as 1900 to 1999
+    if (d.getMonth() !== month - 1 || d.getDate() !== day) return NaN;
+    const rest = (ymd || dmy)[5];
+    if (!rest) return d.getTime();
+    const time = timeIn(rest);
+    if (!time || !/^(T|[,\s]+)$/i.test(rest.slice(0, time.index)) || time.index + time[0].length !== rest.length) return NaN;
+    if (time[6].trim()) {
+      const asTyped = ymd ? Date.parse(s) : NaN;
+      return isNaN(asTyped) ? Date.parse(`${year}/${month}/${day} ${time[0]}`) : asTyped;
+    }
+    const [hh, mm, ss, ms] = [time[1], time[2], time[3] || 0, (time[4] || "").padEnd(3, "0").slice(0, 3)].map(Number);
+    const half = (time[5] || "").toLowerCase();
+    if (mm > 59 || ss > 59 || hh > (half ? 12 : 24) || (hh === 24 && mm + ss + ms > 0)) return NaN;
+    return d.setHours(half ? (hh % 12) + (half === "pm" ? 12 : 0) : hh, mm, ss, ms); // 24:00 is the next midnight
   }
 
   // Any other date text ("Apr 30 2024"). Date.parse turns 31 April into 1 May: a typed 29, 30 or 31 must come back.
   function parseFreeDate(s) {
     if (!/\d{4}|[a-z]{3}/i.test(s)) return NaN; // "+5" or "1,5" is not a date
-    const day = s
-      .replace(/\d{1,2}:\d{2}(:\d{2}(\.\d+)?)?\s*(am|pm)?\s*(Z|UTC|GMT)?\s*([+-]\d{2}:?\d{2})?(\s*\([^)]*\))?/i, "")
-      .trim();
+    const time = timeIn(s);
+    const day = (time ? s.replace(time[0], " ") : s).trim();
     const numbers = (day.match(/\d+/g) || []).map(Number);
     const moved = numbers.some((n) => n >= 29 && n <= 31) && !numbers.includes(new Date(Date.parse(day)).getDate());
     return moved ? NaN : Date.parse(s);
@@ -384,12 +405,8 @@
       }
       return { date: new Date(ms), note };
     }
-    if (/^\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{4}/.test(raw)) {
-      const date = parsePickValue(raw); // same order as the date field: day first in French, month first in English
-      return date && { date, note: t("detectedPick") };
-    }
     const parsed = parseDateString(raw);
-    if (!isNaN(parsed)) return { date: new Date(parsed), note: t("detectedIso") };
+    if (!isNaN(parsed)) return { date: new Date(parsed), note: t(/^\d{1,2}[-\/.]\d/.test(raw) ? "detectedPick" : "detectedIso") };
     return null;
   }
 
@@ -414,35 +431,9 @@
 
   function parsePickValue(raw) {
     const s = String(raw || "").trim();
-    if (!s) return null;
-    if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
-      const iso = parseDateString(s);
-      if (!isNaN(iso)) return new Date(iso);
-    }
-
-    const m = s.match(
-      /^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/
-    );
-    if (!m) return null;
-    const a = parseInt(m[1], 10);
-    const b = parseInt(m[2], 10);
-    const year = parseInt(m[3], 10);
-    const hh = m[4] != null ? parseInt(m[4], 10) : 0;
-    const mm = m[5] != null ? parseInt(m[5], 10) : 0;
-    const ss = m[6] != null ? parseInt(m[6], 10) : 0;
-    let month;
-    let day;
-    if (suiteLang === "en") {
-      month = a;
-      day = b;
-    } else {
-      day = a;
-      month = b;
-    }
-    if (month < 1 || month > 12 || day < 1 || day > 31 || hh > 23 || mm > 59 || ss > 59) return null;
-    const d = new Date(2000, 0, 1, hh, mm, ss);
-    d.setFullYear(year, month - 1, day); // the constructor reads years 0 to 99 as 1900 to 1999
-    return isNaN(d.getTime()) || d.getMonth() !== month - 1 || d.getDate() !== day ? null : d;
+    if (!/^\d{1,4}([-\/.])\d{1,2}\1\d/.test(s)) return null;
+    const ms = parseDateString(s);
+    return isNaN(ms) ? null : new Date(ms);
   }
 
   function syncPickFromDate(d, force) {
@@ -454,9 +445,10 @@
 
   // 04/05 is 4 May in French and April 5 in English: a typed date is rewritten, so that it stays the same day.
   function switchDateLanguage(next) {
-    const typed = /^\d{1,2}[\/\-.]/.test(epochEl.tsInput.value.trim()) ? parseInput() : null;
+    const before = parseInput();
     suiteLang = next;
-    if (typed) epochEl.tsInput.value = formatPick(typed.date);
+    const after = parseInput();
+    if (before && !Object.is(+before.date, +after.date)) epochEl.tsInput.value = formatPick(before.date);
   }
 
   // Nothing of the previous date stays on screen next to a text that was refused.
@@ -509,6 +501,7 @@
     const d = parsePickValue(epochEl.pick.value);
     if (!d) {
       if (epochEl.pick.value.trim()) showInvalid(epochEl.pick.value);
+      else renderEpoch(); // emptied: back to the timestamp field
       return;
     }
     epochEl.tsInput.value = String(unixSeconds(d));

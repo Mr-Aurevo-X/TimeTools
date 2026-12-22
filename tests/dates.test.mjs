@@ -28,7 +28,7 @@ function page(suiteLang) {
     tsInput: { value: "" }, unitSel: { value: "auto" }, pick: { value: "" },
     parseNote: { textContent: "" }, resultGrid: { innerHTML: "" },
   };
-  const names = ["unixSeconds", "parseDateString", "parseFreeDate", "parsePickValue", "parseInput", "formatPick", "showInvalid", "onPick", "switchDateLanguage"];
+  const names = ["unixSeconds", "timeIn", "parseDateString", "parseFreeDate", "parsePickValue", "parseInput", "formatPick", "showInvalid", "onPick", "switchDateLanguage"];
   const made = new Function(
     "suiteLang", "epochEl", "t", "pad", "renderEpoch",
     `${names.map(fn).join("\n")}\nreturn { ${names.join(", ")} };`,
@@ -96,6 +96,31 @@ test("switching the language keeps the day typed in the timestamp field", () => 
   assert.equal(p.epochEl.tsInput.value, "1700000000");
 });
 
+test("the usual ways to write a time are read, in both fields", () => {
+  const evening = new Date(2024, 3, 30, 22, 15, 30).getTime();
+  const at = (lang, s) => [page(lang).typed(s), page(lang).parsePickValue(s)].map((d) => d && d.getTime());
+  for (const s of [
+    "4/30/2024, 10:15:30 PM", "4/30/2024, 10:15:30\u202fPM", "4/30/24 10:15:30 pm", "04-30-2024 22:15:30", "4/30/2024 22:15:30",
+    "2024-04-30, 22:15:30", "2024-04-30  22:15:30", "2024/04/30 10:15:30 PM", "2024-04-30 22:15:30-07", "4/30/2024 22:15:30 PDT",
+    "2024-05-01 05:15:30 UTC", "2024-05-01 07:15:30 GMT+2", "2024-05-01T05:15:30Z",
+  ]) assert.deepEqual(at("en", s), [evening, evening], s);
+  for (const s of ["30/04/2024, 22:15:30", "30.04.24 22:15:30", "30/04/2024 22:15:30.000", "4/30/2024 22:15:30"]) {
+    assert.deepEqual(at("fr", s), [evening, evening], s);
+  }
+  assert.equal(typed("30/04/2024 22:15:30.5").getMilliseconds(), 500);
+  assert.equal(typed("30/04/2024 12:05 AM").getHours(), 0);
+  assert.equal(typed("Tue, 30 Apr 2024 10:00:00 UT").toISOString(), "2024-04-30T10:00:00.000Z");
+});
+
+test("switching the language leaves alone what reads the same in both", () => {
+  for (const s of ["1.5", "12.5", "99999999999999999999", "2024-04-05", "30/04/2024 10:00:00.250", "Apr 5 2024", "not a date"]) {
+    const p = page("fr");
+    p.epochEl.tsInput.value = s;
+    p.switchDateLanguage("en");
+    assert.equal(p.epochEl.tsInput.value, s);
+  }
+});
+
 test("text that is not a date is refused", () => {
   for (const s of ["+5", ".5", "5.", "1,5", "2024-04-30junk", "2024-04-30 junk", "2024-04-30T10:60"]) {
     assert.equal(typed(s), null, s);
@@ -106,7 +131,10 @@ test("text that is not a date is refused", () => {
 });
 
 test("times that do not exist are refused", () => {
-  for (const s of ["01/01/2024 10:60", "01/01/2024 10:30:60", "01/01/2024 24:00"]) assert.equal(parsePickValue(s), null, s);
+  for (const s of ["01/01/2024 10:60", "01/01/2024 10:30:60", "01/01/2024 24:01", "01/01/2024 25:00", "01/01/2024 13:00 PM"]) {
+    assert.equal(parsePickValue(s), null, s);
+  }
+  assert.equal(ymd(parsePickValue("01/01/2024 24:00")), "2024-1-2"); // the midnight that ends the day
   assert.equal(parsePickValue("01/01/2024 23:59:59").getSeconds(), 59);
 });
 
@@ -120,9 +148,8 @@ test("a refused date says so and clears the old result", () => {
   p.onPick();
   assert.equal(p.epochEl.resultGrid.innerHTML, "");
   assert.equal(p.epochEl.parseNote.textContent, "invalid");
-  p.epochEl.resultGrid.innerHTML = "ROWS";
   p.epochEl.pick.value = "";
-  p.onPick(); // an emptied field is not a mistake
+  p.onPick(); // an emptied field is not a mistake: the timestamp field counts again
   assert.equal(p.epochEl.resultGrid.innerHTML, "ROWS");
 });
 
