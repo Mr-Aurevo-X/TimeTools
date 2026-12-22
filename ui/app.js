@@ -335,6 +335,26 @@
     return `${day} · ${t("weekShort")} ${week} · ${t("dayShort")} ${doy}`;
   }
 
+  function unixSeconds(d) {
+    return Math.floor(d.getTime() / 1000);
+  }
+
+  // ISO date: a nonexistent day is refused, and a date without time is local like one with a time.
+  function parseDateString(s) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})(.*)$/.exec(s);
+    if (!m) return Date.parse(s);
+    const year = Number(m[1]);
+    const month = Number(m[2]);
+    const day = Number(m[3]);
+    // setFullYear: the Date constructor reads years 0 to 99 as 1900 to 1999.
+    const local = new Date(2000, 0, 1);
+    local.setFullYear(year, month - 1, day);
+    if (month < 1 || month > 12 || day < 1 || local.getMonth() !== month - 1 || local.getDate() !== day) return NaN;
+    if (m[4] === "") return local.getTime();
+    const parsed = Date.parse(s);
+    return isNaN(parsed) ? Date.parse(s.replace(" ", "T")) : parsed;
+  }
+
   function parseInput() {
     const raw = String(epochEl.tsInput.value || "").trim();
     if (!raw) return null;
@@ -352,13 +372,13 @@
       }
       return { date: new Date(ms), note };
     }
-    const parsed = Date.parse(raw);
+    const parsed = parseDateString(raw);
     if (!isNaN(parsed)) return { date: new Date(parsed), note: t("detectedIso") };
     return null;
   }
 
   const ROWS = [
-    ["rUnixS", (d) => String(Math.round(d.getTime() / 1000))],
+    ["rUnixS", (d) => String(unixSeconds(d))],
     ["rUnixMs", (d) => String(d.getTime())],
     ["rIsoUtc", (d) => d.toISOString()],
     ["rIsoLocal", (d) => isoLocal(d)],
@@ -380,8 +400,7 @@
     const s = String(raw || "").trim();
     if (!s) return null;
     if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
-      const normalized = s.includes("T") ? s : s.replace(" ", "T");
-      const iso = Date.parse(normalized);
+      const iso = parseDateString(s);
       if (!isNaN(iso)) return new Date(iso);
     }
 
@@ -406,7 +425,7 @@
     }
     if (month < 1 || month > 12 || day < 1 || day > 31) return null;
     const d = new Date(year, month - 1, day, hh, mm, ss);
-    return isNaN(d.getTime()) ? null : d;
+    return isNaN(d.getTime()) || d.getMonth() !== month - 1 || d.getDate() !== day ? null : d;
   }
 
   function syncPickFromDate(d, force) {
@@ -450,7 +469,7 @@
   }
 
   function setNow() {
-    epochEl.tsInput.value = String(Math.round(Date.now() / 1000));
+    epochEl.tsInput.value = String(unixSeconds(new Date()));
     epochEl.unitSel.value = "s";
     renderEpoch();
     syncPickFromDate(new Date(), true);
@@ -459,7 +478,7 @@
   function onPick() {
     const d = parsePickValue(epochEl.pick.value);
     if (!d) return;
-    epochEl.tsInput.value = String(Math.round(d.getTime() / 1000));
+    epochEl.tsInput.value = String(unixSeconds(d));
     epochEl.unitSel.value = "s";
     renderEpoch();
     epochEl.parseNote.textContent = t("detectedPick");
@@ -486,7 +505,7 @@
 
   function tickLive() {
     const now = new Date();
-    epochEl.liveUnix.textContent = String(Math.round(now.getTime() / 1000));
+    epochEl.liveUnix.textContent = String(unixSeconds(now));
     epochEl.liveLocal.textContent = now.toLocaleTimeString(suiteLang === "en" ? "en-US" : "fr-FR");
     try {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
