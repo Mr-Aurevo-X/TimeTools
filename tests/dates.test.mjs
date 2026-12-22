@@ -22,12 +22,23 @@ function fn(name) {
   return src.slice(m.index, end + 4);
 }
 
-const suiteLang = "fr";
-const { parsePickValue, parseInput, unixSeconds } = new Function(
-  "suiteLang", "epochEl", "t",
-  `${fn("unixSeconds")}\n${fn("parseDateString")}\n${fn("parsePickValue")}\n${fn("parseInput")}\n` +
-    "return { parsePickValue, parseInput, unixSeconds };",
-)(suiteLang, { tsInput: { value: "" }, unitSel: { value: "s" } }, (k) => k);
+// The date functions of the page, in one language, on doubles of its fields.
+function page(suiteLang) {
+  const epochEl = {
+    tsInput: { value: "" }, unitSel: { value: "auto" }, pick: { value: "" },
+    parseNote: { textContent: "" }, resultGrid: { innerHTML: "" },
+  };
+  const names = ["unixSeconds", "parseDateString", "parseFreeDate", "parsePickValue", "parseInput", "formatPick", "showInvalid", "onPick", "switchDateLanguage"];
+  const made = new Function(
+    "suiteLang", "epochEl", "t", "pad", "renderEpoch",
+    `${names.map(fn).join("\n")}\nreturn { ${names.join(", ")} };`,
+  )(suiteLang, epochEl, (k) => k, (n) => String(n).padStart(2, "0"), () => { epochEl.resultGrid.innerHTML = "ROWS"; });
+  const typed = (text) => { epochEl.tsInput.value = text; const r = made.parseInput(); return r && r.date; };
+  return { epochEl, typed, ...made };
+}
+
+const ymd = (d) => d && [d.getFullYear(), d.getMonth() + 1, d.getDate()].join("-");
+const { parsePickValue, unixSeconds, typed } = page("fr");
 
 test("Unix seconds are truncated, not rounded", () => {
   assert.equal(unixSeconds(new Date(1999)), 1);
@@ -53,12 +64,66 @@ test("an ISO date without time is read in local time, like one with a time", () 
 });
 
 test("the timestamp field refuses a nonexistent ISO day too", () => {
-  const input = { tsInput: { value: "2024-02-31" }, unitSel: { value: "s" } };
-  const p = new Function("suiteLang", "epochEl", "t",
-    `${fn("parseDateString")}\n${fn("parseInput")}\nreturn parseInput;`)(suiteLang, input, (k) => k);
-  assert.equal(p(), null);
-  input.tsInput.value = "2024-03-05";
-  assert.equal(p().date.getDate(), 5);
+  assert.equal(typed("2024-02-31"), null);
+  assert.equal(ymd(typed("2024-03-05")), "2024-3-5");
+});
+
+test("the timestamp field refuses nonexistent days in every form", () => {
+  for (const s of ["04/31/2024", "Apr 31 2024", "April 31, 2024 10:01", "2024/04/31", "30 Feb 2024", "Wed, 31 Apr 2024 01:00:00 GMT"]) {
+    assert.equal(page("en").typed(s), null, s);
+  }
+  assert.equal(ymd(page("en").typed("Apr 30 2024")), "2024-4-30");
+  assert.equal(ymd(page("en").typed("29-Feb-2024")), "2024-2-29");
+  assert.equal(ymd(page("en").typed("May 2024")), "2024-5-1");
+  assert.equal(ymd(page("en").typed("2024/04/30")), "2024-4-30");
+  assert.equal(page("en").typed("Tue, 30 Apr 2024 22:00:00 GMT").toISOString(), "2024-04-30T22:00:00.000Z");
+  assert.equal(page("en").typed("1 May 2024 01:00 +0900").toISOString(), "2024-04-30T16:00:00.000Z");
+});
+
+test("the timestamp field reads a date in the order of the language, like the date field", () => {
+  assert.equal(ymd(page("fr").typed("04/05/2024")), "2024-5-4");
+  assert.equal(ymd(page("en").typed("04/05/2024")), "2024-4-5");
+});
+
+test("switching the language keeps the day typed in the timestamp field", () => {
+  const p = page("fr");
+  assert.equal(ymd(p.typed("04/05/2024")), "2024-5-4");
+  p.switchDateLanguage("en");
+  assert.equal(p.epochEl.tsInput.value, "05/04/2024 00:00:00");
+  assert.equal(ymd(p.parseInput().date), "2024-5-4");
+  p.epochEl.tsInput.value = "1700000000";
+  p.switchDateLanguage("fr");
+  assert.equal(p.epochEl.tsInput.value, "1700000000");
+});
+
+test("text that is not a date is refused", () => {
+  for (const s of ["+5", ".5", "5.", "1,5", "2024-04-30junk", "2024-04-30 junk", "2024-04-30T10:60"]) {
+    assert.equal(typed(s), null, s);
+  }
+  assert.equal(typed("1700000000").getTime(), 1700000000000);
+  assert.equal(typed("1700000000000").getTime(), 1700000000000);
+  assert.equal(typed("2024-03-05T10:00:00.250Z").toISOString(), "2024-03-05T10:00:00.250Z");
+});
+
+test("times that do not exist are refused", () => {
+  for (const s of ["01/01/2024 10:60", "01/01/2024 10:30:60", "01/01/2024 24:00"]) assert.equal(parsePickValue(s), null, s);
+  assert.equal(parsePickValue("01/01/2024 23:59:59").getSeconds(), 59);
+});
+
+test("a refused date says so and clears the old result", () => {
+  const p = page("fr");
+  p.epochEl.pick.value = "30/04/2024";
+  p.onPick();
+  assert.equal(p.epochEl.resultGrid.innerHTML, "ROWS");
+  assert.equal(p.epochEl.parseNote.textContent, "detectedPick");
+  p.epochEl.pick.value = "31/04/2024";
+  p.onPick();
+  assert.equal(p.epochEl.resultGrid.innerHTML, "");
+  assert.equal(p.epochEl.parseNote.textContent, "invalid");
+  p.epochEl.resultGrid.innerHTML = "ROWS";
+  p.epochEl.pick.value = "";
+  p.onPick(); // an emptied field is not a mistake
+  assert.equal(p.epochEl.resultGrid.innerHTML, "ROWS");
 });
 
 test("an explicit offset is kept, with a space or a T", () => {
@@ -70,4 +135,7 @@ test("an explicit offset is kept, with a space or a T", () => {
 test("years below 100 are not moved to the 1900s", () => {
   assert.equal(parsePickValue("0004-02-29").getFullYear(), 4);
   assert.equal(parsePickValue("0005-02-29"), null);
+  assert.equal(parsePickValue("01/01/0050").getFullYear(), 50);
+  const p = page("fr");
+  assert.equal(p.formatPick(parsePickValue("0004-02-29")), "29/02/0004 00:00:00");
 });

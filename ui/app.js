@@ -342,7 +342,7 @@
   // ISO date: a nonexistent day is refused, and a date without time is local like one with a time.
   function parseDateString(s) {
     const m = /^(\d{4})-(\d{2})-(\d{2})(.*)$/.exec(s);
-    if (!m) return Date.parse(s);
+    if (!m) return parseFreeDate(s);
     const year = Number(m[1]);
     const month = Number(m[2]);
     const day = Number(m[3]);
@@ -351,8 +351,20 @@
     local.setFullYear(year, month - 1, day);
     if (month < 1 || month > 12 || day < 1 || local.getMonth() !== month - 1 || local.getDate() !== day) return NaN;
     if (m[4] === "") return local.getTime();
+    if (!/^[T ]\d{1,2}:\d{2}(:\d{2}(\.\d+)?)?\s*(am|pm)?\s*(Z|UTC|GMT)?\s*([+-]\d{2}:?\d{2})?$/i.test(m[4])) return NaN;
     const parsed = Date.parse(s);
     return isNaN(parsed) ? Date.parse(s.replace(" ", "T")) : parsed;
+  }
+
+  // Any other date text ("Apr 30 2024"). Date.parse turns 31 April into 1 May: a typed 29, 30 or 31 must come back.
+  function parseFreeDate(s) {
+    if (!/\d{4}|[a-z]{3}/i.test(s)) return NaN; // "+5" or "1,5" is not a date
+    const day = s
+      .replace(/\d{1,2}:\d{2}(:\d{2}(\.\d+)?)?\s*(am|pm)?\s*(Z|UTC|GMT)?\s*([+-]\d{2}:?\d{2})?(\s*\([^)]*\))?/i, "")
+      .trim();
+    const numbers = (day.match(/\d+/g) || []).map(Number);
+    const moved = numbers.some((n) => n >= 29 && n <= 31) && !numbers.includes(new Date(Date.parse(day)).getDate());
+    return moved ? NaN : Date.parse(s);
   }
 
   function parseInput() {
@@ -371,6 +383,10 @@
         else { ms = num * 1000; note = t("detectedS"); }
       }
       return { date: new Date(ms), note };
+    }
+    if (/^\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{4}/.test(raw)) {
+      const date = parsePickValue(raw); // same order as the date field: day first in French, month first in English
+      return date && { date, note: t("detectedPick") };
     }
     const parsed = parseDateString(raw);
     if (!isNaN(parsed)) return { date: new Date(parsed), note: t("detectedIso") };
@@ -391,8 +407,8 @@
   function formatPick(d) {
     if (!d || isNaN(d.getTime())) return "";
     const date = suiteLang === "en"
-      ? `${pad(d.getMonth() + 1)}/${pad(d.getDate())}/${d.getFullYear()}`
-      : `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+      ? `${pad(d.getMonth() + 1)}/${pad(d.getDate())}/${String(d.getFullYear()).padStart(4, "0")}`
+      : `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${String(d.getFullYear()).padStart(4, "0")}`;
     return `${date} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
   }
 
@@ -423,8 +439,9 @@
       day = a;
       month = b;
     }
-    if (month < 1 || month > 12 || day < 1 || day > 31) return null;
-    const d = new Date(year, month - 1, day, hh, mm, ss);
+    if (month < 1 || month > 12 || day < 1 || day > 31 || hh > 23 || mm > 59 || ss > 59) return null;
+    const d = new Date(2000, 0, 1, hh, mm, ss);
+    d.setFullYear(year, month - 1, day); // the constructor reads years 0 to 99 as 1900 to 1999
     return isNaN(d.getTime()) || d.getMonth() !== month - 1 || d.getDate() !== day ? null : d;
   }
 
@@ -435,11 +452,24 @@
     epochEl.pick.placeholder = t("pickPlaceholder");
   }
 
+  // 04/05 is 4 May in French and April 5 in English: a typed date is rewritten, so that it stays the same day.
+  function switchDateLanguage(next) {
+    const typed = /^\d{1,2}[\/\-.]/.test(epochEl.tsInput.value.trim()) ? parseInput() : null;
+    suiteLang = next;
+    if (typed) epochEl.tsInput.value = formatPick(typed.date);
+  }
+
+  // Nothing of the previous date stays on screen next to a text that was refused.
+  function showInvalid(text) {
+    epochEl.resultGrid.innerHTML = "";
+    epochEl.parseNote.textContent = text.trim() ? t("invalid") : "";
+  }
+
   function renderEpoch() {
     const parsed = parseInput();
     epochEl.resultGrid.innerHTML = "";
     if (!parsed || isNaN(parsed.date.getTime())) {
-      epochEl.parseNote.textContent = epochEl.tsInput.value.trim() ? t("invalid") : "";
+      showInvalid(epochEl.tsInput.value);
       return;
     }
     epochEl.parseNote.textContent = parsed.note || "";
@@ -477,7 +507,10 @@
 
   function onPick() {
     const d = parsePickValue(epochEl.pick.value);
-    if (!d) return;
+    if (!d) {
+      if (epochEl.pick.value.trim()) showInvalid(epochEl.pick.value);
+      return;
+    }
     epochEl.tsInput.value = String(unixSeconds(d));
     epochEl.unitSel.value = "s";
     renderEpoch();
@@ -833,7 +866,7 @@
       const api = typeof apiReady === "function" ? await apiReady() : (window.pywebview && window.pywebview.api);
       if (api && api.set_suite_language) await api.set_suite_language(next);
     } catch (_) {}
-    if (typeof suiteLang !== "undefined") suiteLang = next;
+    if (typeof suiteLang !== "undefined") switchDateLanguage(next);
     try { if (typeof state !== "undefined" && state) state.lang = next; } catch (_) {}
     document.documentElement.lang = next;
     syncLangSwitch(next);
