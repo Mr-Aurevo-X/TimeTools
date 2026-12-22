@@ -339,53 +339,89 @@
     return Math.floor(d.getTime() / 1000);
   }
 
-  // The time of a date text and its zone, in the forms Date.parse reads: "22:15", "10:15:30.5 PM", "10:00 GMT+2".
+  // The time inside a date text and the offset right after it: "22:15", "10:15:30.5 PM", "10:00 +0200".
   function timeIn(s) {
-    return /(\d{1,2}):(\d{1,2})(?::(\d{1,2})(?:\.(\d+))?)?\s*(am|pm)?(\s*(?:z|utc?|gmt|[ecmp][sd]t)?\s*(?:[+-]\d{1,2}(?::?\d{2})?)?\s*(?:\([^)]*\))?)/i.exec(s);
+    return /(?<![\d+-])(\d{1,2}):(\d{1,2})(?::(\d{1,2})(?:\.(\d+))?)?(?:\s*(am|pm)(?![a-z]))?(?:\s*([+-]\d{1,2})(?::?(\d{2}))?(?!\d))?/i.exec(s);
   }
 
-  // Milliseconds of a date text, NaN when the day or the time does not exist. Without a zone it is local time.
+  // Minutes ahead of UTC: an offset ("+02", "30") or else a name (GMT, PST...). NaN when no such zone can exist.
+  function zoneMinutes(name, hours, minutes) {
+    if (hours) {
+      if (Math.abs(hours) > 14 || Number(minutes || 0) > 59) return NaN;
+      return Number(hours) * 60 + (hours[0] === "-" ? -1 : 1) * Number(minutes || 0);
+    }
+    const american = { e: -5, c: -6, m: -7, p: -8 }[name[0].toLowerCase()];
+    return american ? (american + (/^.d/i.test(name) ? 1 : 0)) * 60 : 0;
+  }
+
+  // Milliseconds of a date text, NaN when it is not a date or does not exist. Without a zone it is local time.
   function parseDateString(s) {
-    const ymd = /^(\d{4})([-\/.])(\d{1,2})\2(\d{1,2})(?!\d)(.*)$/.exec(s);
-    const dmy = /^(\d{1,2})([-\/.])(\d{1,2})\2(\d{4}|\d{2})(?!\d)(.*)$/.exec(s);
-    if (!ymd && !dmy) return parseFreeDate(s);
+    if (/^[+-]\d{6}-\d{2}-\d{2}T/.test(s)) return Date.parse(s); // years above 9999, as in the ISO row
+    if (/^\d{4}-\d{2}$/.test(s)) return parseDateString(`${s}-01`);
+    const ymd = /^(\d{4})(\s*[-\/.]\s*|\s+)(\d{1,2})\2(\d{1,2})(?!\d)\.?(.*)$/.exec(s);
+    const dmy = /^(\d{1,2})(\s*[-\/.]\s*|\s+)(\d{1,2})\2(\d{4}|\d{2})(?!\d)\.?(.*)$/.exec(s);
+    if (!ymd && !dmy) return parseNamedMonth(s);
     let year;
     let month;
     let day;
     if (ymd) {
       [year, month, day] = [ymd[1], ymd[3], ymd[4]].map(Number);
     } else {
-      year = Number(dmy[4]);
-      if (dmy[4].length === 2) year += year < 50 ? 2000 : 1900;
+      const shortYear = dmy[4].length === 2;
+      year = Number(dmy[4]) + (!shortYear ? 0 : dmy[4] < "50" ? 2000 : 1900);
       // Day first in French, month first in English, unless only the other order can be a date (4/30/2024).
       [day, month] = (suiteLang === "en" ? [dmy[3], dmy[1]] : [dmy[1], dmy[3]]).map(Number);
-      if (month > 12) [day, month] = [month, day];
+      if (month > 12 && !(shortYear && suiteLang === "en")) [day, month] = [month, day]; // 24-03-05 may start with the year
     }
     const d = new Date(2000, 0, 1);
     d.setFullYear(year, month - 1, day); // the constructor reads years 0 to 99 as 1900 to 1999
     if (d.getMonth() !== month - 1 || d.getDate() !== day) return NaN;
+
+    // After the day: a time, a zone, both or nothing.
     const rest = (ymd || dmy)[5];
-    if (!rest) return d.getTime();
     const time = timeIn(rest);
-    if (!time || !/^(T|[,\s]+)$/i.test(rest.slice(0, time.index)) || time.index + time[0].length !== rest.length) return NaN;
-    if (time[6].trim()) {
-      const asTyped = ymd ? Date.parse(s) : NaN;
-      return isNaN(asTyped) ? Date.parse(`${year}/${month}/${day} ${time[0]}`) : asTyped;
-    }
-    const [hh, mm, ss, ms] = [time[1], time[2], time[3] || 0, (time[4] || "").padEnd(3, "0").slice(0, 3)].map(Number);
-    const half = (time[5] || "").toLowerCase();
+    const around = time ? `${rest.slice(0, time.index)} ${rest.slice(time.index + time[0].length)}` : rest;
+    const zone = /^(T|[,\s]+)?\s*(z|utc?|gmt|[ecmp][sd]t)?\s*(?:([+-]\d{1,2})(?::?(\d{2}))?)?\s*(?:\([^)]*\))?\s*$/i.exec(around);
+    if (!zone || (time && time.index === 0)) return NaN;
+    if (/T/i.test(zone[1] || "") && !(time && time.index === 1)) return NaN;
+    if (!time && zone[3] && !zone[2] && !zone[4]) return NaN; // "2024-03-05-10" is not an offset
+    const [hh, mm, ss, ms] = time
+      ? [time[1], time[2], time[3] || 0, (time[4] || "").padEnd(3, "0").slice(0, 3)].map(Number)
+      : [0, 0, 0, 0];
+    const half = ((time && time[5]) || "").toLowerCase();
     if (mm > 59 || ss > 59 || hh > (half ? 12 : 24) || (hh === 24 && mm + ss + ms > 0)) return NaN;
-    return d.setHours(half ? (hh % 12) + (half === "pm" ? 12 : 0) : hh, mm, ss, ms); // 24:00 is the next midnight
+    const hour = half ? (hh % 12) + (half === "pm" ? 12 : 0) : hh; // 24:00 is the next midnight
+    const offset = time && time[6] ? [time[6], time[7]] : [zone[3], zone[4]];
+    if (zone[2] || offset[0]) {
+      const utc = new Date(0);
+      utc.setUTCFullYear(year, month - 1, day);
+      return utc.setUTCHours(hour, mm, ss, ms) - zoneMinutes(zone[2], ...offset) * 60000;
+    }
+    if (!time) return d.getTime();
+    d.setHours(hour, mm, ss, ms);
+    return d.getHours() === hour % 24 && d.getMinutes() === mm ? d.getTime() : NaN; // skipped by the clock change
   }
 
-  // Any other date text ("Apr 30 2024"). Date.parse turns 31 April into 1 May: a typed 29, 30 or 31 must come back.
-  function parseFreeDate(s) {
-    if (!/\d{4}|[a-z]{3}/i.test(s)) return NaN; // "+5" or "1,5" is not a date
-    const time = timeIn(s);
-    const day = (time ? s.replace(time[0], " ") : s).trim();
-    const numbers = (day.match(/\d+/g) || []).map(Number);
-    const moved = numbers.some((n) => n >= 29 && n <= 31) && !numbers.includes(new Date(Date.parse(day)).getDate());
-    return moved ? NaN : Date.parse(s);
+  // A date with the month in letters ("Tue, 30 Apr 2024 10:00:00 GMT"), read as the same date in digits.
+  function parseNamedMonth(s) {
+    const text = s.replace(/\([^)]*\)/g, " ");
+    const time = timeIn(text);
+    const noTime = time ? text.replace(time[0], " ") : text;
+    const zone = /(?<![a-z])(z|utc?|gmt|[ecmp][sd]t)(?![a-z])(\s*[+-]\d{1,2}(:?\d{2})?(?!\d))?/i.exec(noTime);
+    const day = zone ? noTime.replace(zone[0], " ") : noTime;
+    const months = day.match(/(?<!\p{L})(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\p{L}*/giu);
+    const numbers = day.match(/\d+/g) || [];
+    // Words may come before the date, only the month may follow its first number.
+    const after = day.slice(day.search(/\d/)).match(/\p{L}+/gu) || [];
+    if (!months || numbers.length > 2 || after.some((word) => !months.includes(word))) return NaN;
+    if (numbers.length === 1 && numbers[0].length === 4) numbers.unshift("1"); // "May 2024", but not "May 24"
+    if (numbers.length < 2) return NaN;
+    if (numbers[0].length === 4) numbers.reverse();
+    const [date, year] = numbers;
+    const century = year.length === 2 ? (year < "50" ? "20" : "19") : "";
+    if (date.length > 2 || (century + year).length !== 4) return NaN;
+    const month = "janfebmaraprmayjunjulaugsepoctnovdec".indexOf(months.pop().slice(0, 3).toLowerCase()) / 3 + 1;
+    return parseDateString(`${century}${year}-${pad(month)}-${date} ${time ? time[0] : ""} ${zone ? zone[0] : ""}`.trim());
   }
 
   function parseInput() {
@@ -430,9 +466,7 @@
   }
 
   function parsePickValue(raw) {
-    const s = String(raw || "").trim();
-    if (!/^\d{1,4}([-\/.])\d{1,2}\1\d/.test(s)) return null;
-    const ms = parseDateString(s);
+    const ms = parseDateString(String(raw || "").trim());
     return isNaN(ms) ? null : new Date(ms);
   }
 
@@ -443,12 +477,16 @@
     epochEl.pick.placeholder = t("pickPlaceholder");
   }
 
-  // 04/05 is 4 May in French and April 5 in English: a typed date is rewritten, so that it stays the same day.
+  // 04/05 is 4 May in French and April 5 in English: its two numbers are swapped, so that it stays the same day.
   function switchDateLanguage(next) {
-    const before = parseInput();
+    const fields = [epochEl.tsInput, epochEl.pick];
+    const read = (field) => parseDateString(field.value.trim());
+    const before = fields.map(read);
     suiteLang = next;
-    const after = parseInput();
-    if (before && !Object.is(+before.date, +after.date)) epochEl.tsInput.value = formatPick(before.date);
+    fields.forEach((field, i) => {
+      if (isNaN(before[i]) || read(field) === before[i]) return;
+      field.value = field.value.replace(/(\d{1,2})(\s*[-\/.]\s*|\s+)(\d{1,2})/, "$3$2$1");
+    });
   }
 
   // Nothing of the previous date stays on screen next to a text that was refused.
@@ -462,6 +500,7 @@
     epochEl.resultGrid.innerHTML = "";
     if (!parsed || isNaN(parsed.date.getTime())) {
       showInvalid(epochEl.tsInput.value);
+      syncPickFromDate(null, false);
       return;
     }
     epochEl.parseNote.textContent = parsed.note || "";

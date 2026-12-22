@@ -28,11 +28,11 @@ function page(suiteLang) {
     tsInput: { value: "" }, unitSel: { value: "auto" }, pick: { value: "" },
     parseNote: { textContent: "" }, resultGrid: { innerHTML: "" },
   };
-  const names = ["unixSeconds", "timeIn", "parseDateString", "parseFreeDate", "parsePickValue", "parseInput", "formatPick", "showInvalid", "onPick", "switchDateLanguage"];
+  const names = ["unixSeconds", "timeIn", "zoneMinutes", "parseDateString", "parseNamedMonth", "parsePickValue", "parseInput", "formatPick", "syncPickFromDate", "showInvalid", "onPick", "switchDateLanguage"];
   const made = new Function(
-    "suiteLang", "epochEl", "t", "pad", "renderEpoch",
+    "suiteLang", "epochEl", "t", "pad", "renderEpoch", "document",
     `${names.map(fn).join("\n")}\nreturn { ${names.join(", ")} };`,
-  )(suiteLang, epochEl, (k) => k, (n) => String(n).padStart(2, "0"), () => { epochEl.resultGrid.innerHTML = "ROWS"; });
+  )(suiteLang, epochEl, (k) => k, (n) => String(n).padStart(2, "0"), () => { epochEl.resultGrid.innerHTML = "ROWS"; }, { activeElement: null });
   const typed = (text) => { epochEl.tsInput.value = text; const r = made.parseInput(); return r && r.date; };
   return { epochEl, typed, ...made };
 }
@@ -89,7 +89,7 @@ test("switching the language keeps the day typed in the timestamp field", () => 
   const p = page("fr");
   assert.equal(ymd(p.typed("04/05/2024")), "2024-5-4");
   p.switchDateLanguage("en");
-  assert.equal(p.epochEl.tsInput.value, "05/04/2024 00:00:00");
+  assert.equal(p.epochEl.tsInput.value, "05/04/2024");
   assert.equal(ymd(p.parseInput().date), "2024-5-4");
   p.epochEl.tsInput.value = "1700000000";
   p.switchDateLanguage("fr");
@@ -110,6 +110,52 @@ test("the usual ways to write a time are read, in both fields", () => {
   assert.equal(typed("30/04/2024 22:15:30.5").getMilliseconds(), 500);
   assert.equal(typed("30/04/2024 12:05 AM").getHours(), 0);
   assert.equal(typed("Tue, 30 Apr 2024 10:00:00 UT").toISOString(), "2024-04-30T10:00:00.000Z");
+});
+
+test("switching the language keeps the exact instant, in both fields", () => {
+  const p = page("en");
+  for (const s of ["04/05/2024 10:00:00.500", "11/03/2024 01:30:00 -0800", "11/03/2024 01:30 PST", "4-5-24 10:15 PM", "4. 5. 2024"]) {
+    for (const [from, to] of [["en", "fr"], ["fr", "en"]]) {
+      p.switchDateLanguage(from);
+      p.epochEl.tsInput.value = s;
+      p.epochEl.pick.value = s;
+      const before = p.parseDateString(s);
+      assert.ok(!isNaN(before), s);
+      p.switchDateLanguage(to);
+      assert.equal(p.parseDateString(p.epochEl.tsInput.value), before, `${s} ${from} to ${to}`);
+      assert.equal(p.parseDateString(p.epochEl.pick.value), before, `${s} ${from} to ${to}, date field`);
+    }
+  }
+});
+
+test("a zone is read without a time, and refused when it cannot exist", () => {
+  const p = page("en");
+  for (const s of ["Sat, 30 Mar 2024 GMT", "30 Mar 2024 UTC", "2024-03-30 UTC", "3/30/2024, GMT", "2024-03-30+00:00", "2024/3/30 UTC 00:00:00"]) {
+    assert.equal(new Date(p.parseDateString(s)).toISOString(), "2024-03-30T00:00:00.000Z", s);
+  }
+  assert.equal(new Date(p.parseDateString("Mar 31 2024 GMT+0200")).toISOString(), "2024-03-30T22:00:00.000Z");
+  assert.equal(new Date(p.parseDateString("2024/11/20 GMT-8 15:59:59")).toISOString(), "2024-11-20T23:59:59.000Z");
+  assert.equal(new Date(p.parseDateString("2024-03-05T10:00:00+0530")).toISOString(), "2024-03-05T04:30:00.000Z");
+  assert.equal(new Date(p.parseDateString("+010000-01-01T00:00:00.000Z")).toISOString(), "+010000-01-01T00:00:00.000Z");
+  for (const s of ["2024-03-05T10:00:00+99", "2024-03-05 10:00:00 +99", "2024-03-05T10:00+02:75", "5 Mar 2024 10:00 GMT+24"]) {
+    assert.ok(isNaN(p.parseDateString(s)), s);
+  }
+});
+
+test("a time skipped by the clock change is refused", () => {
+  for (const s of ["2024-03-10 02:30", "3/10/2024 2:30 AM", "Mar 10 2024 02:30"]) assert.equal(page("en").typed(s), null, s);
+  assert.equal(page("en").typed("2024-03-10 03:30").getHours(), 3);
+  assert.equal(page("en").typed("2024-03-10 02:30 UTC").toISOString(), "2024-03-10T02:30:00.000Z");
+});
+
+test("words and numbers that are not a date are refused", () => {
+  for (const s of ["hello 5", "version 1.2", "item 2024", "room 101", "Order 12345", "foo 2024-03-05", "margin 5", "April 5", "April 24", "24-03-05", "5 March 2024 foo"]) {
+    assert.equal(page("en").typed(s), null, s);
+  }
+  assert.equal(ymd(page("fr").typed("mardi 5 mars 2024")), "2024-3-5");
+  assert.equal(ymd(page("en").typed("5 Mar 24")), "2024-3-5");
+  assert.equal(ymd(page("en").typed("2024-Apr-30")), "2024-4-30");
+  assert.equal(ymd(page("en").typed("2024-03")), "2024-3-1"); // local, like a full ISO date
 });
 
 test("switching the language leaves alone what reads the same in both", () => {
