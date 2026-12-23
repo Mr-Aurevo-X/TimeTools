@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.4
+
+- New app icon.
+- The status line no longer covers the results in a small window.
+
+Windows builds are not code-signed; SmartScreen may warn. Each asset is listed with its SHA-256 in `SHA256SUMS.txt`.
+
 ## 2.2.3
 
 - **Unix time in seconds is no longer rounded up.** For half of every second, the live clock, "Now" and the converted
