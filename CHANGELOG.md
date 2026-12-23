@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.2.3
+
+- **Unix time in seconds is no longer rounded up.** For half of every second, the live clock, "Now" and the converted
+  value were one second ahead.
+- **Dates and times that do not exist are refused.** April 31 used to become May 1, and a time skipped by the change to
+  summer time was moved by an hour.
+- "Unix timestamp or ISO date" field: a date such as 04/05/2024 is read in the order of the language, 4 May in French and
+  April 5 in English. It was always read the English way. Text that is not a full date ("hello 5", "Mar 5") is refused; it
+  was read as a date in 2001.
+- "Pick date/time" field: more ways to write a date are read (month names, AM/PM, a comma before the time, a two-digit
+  year, a time zone), and a date that cannot be read now shows "Invalid input" instead of nothing.
+- Switching between French and English keeps a typed date on the same day: 04/05/2024 becomes 05/04/2024.
+- A date without a time, such as 2024-03-05, now means midnight on your computer's clock, like a date with a time. It was
+  read as midnight UTC.
+
+Windows builds are not code-signed; SmartScreen may warn. Each asset is listed with its SHA-256 in `SHA256SUMS.txt`.
+
 ## 2.2.2
 
 Security patch release.

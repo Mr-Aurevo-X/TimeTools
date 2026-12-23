@@ -3,7 +3,7 @@
 
 [package]
 name = "timetools"
-version = "2.2.2"
+version = "2.2.3"
 description = "TimeTools, horodatage, chrono, minuteries et Pomodoro (100 % local)"
 authors = ["Mr-Aurevo-X"]
 license = "GPL-3.0-or-later"
