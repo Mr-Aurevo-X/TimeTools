@@ -27,7 +27,8 @@
 }
 .sound-toggle input { accent-color: var(--accent); }
 
-.tab-panel { min-height: 0; }
+/* Keeps its height: the page scrolls when the window is too low for it. */
+.tab-panel { flex-shrink: 0; }
 
 /* --- Horodatage (EpochClock) --- */
 .live-strip {
