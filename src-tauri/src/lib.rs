@@ -435,6 +435,25 @@ fn host_of(u: &url::Url) -> String {
     u.host_str().unwrap_or("").to_lowercase()
 }
 
+/// Owners accepted for a release page. The repositories are moving from Mr-Aurevo-X to MrAurevo:
+/// GitHub redirects the old address, and `html_url` then names the new owner. Exact names only,
+/// compared in lower case.
+const RELEASE_OWNERS: [&str; 2] = ["mr-aurevo-x", "mraurevo"];
+
+fn allowed_release_url(raw: &str) -> bool {
+    url::Url::parse(raw).ok().is_some_and(|u| {
+        let org = u
+            .path_segments()
+            .and_then(|mut s| s.next())
+            .unwrap_or("")
+            .to_lowercase();
+        u.scheme() == "https"
+            && matches!(host_of(&u).as_str(), "github.com" | "www.github.com")
+            && RELEASE_OWNERS.contains(&org.as_str())
+            && u.path().to_lowercase().contains("/releases")
+    })
+}
+
 #[tauri::command]
 fn open_release_page(app: AppHandle, url: Option<String>) -> Value {
     let raw = url.unwrap_or_default().trim().to_string();
@@ -443,18 +462,7 @@ fn open_release_page(app: AppHandle, url: Option<String>) -> Value {
     } else {
         raw
     };
-    let ok = url::Url::parse(&raw).ok().is_some_and(|u| {
-        let org = u
-            .path_segments()
-            .and_then(|mut s| s.next())
-            .unwrap_or("")
-            .to_lowercase();
-        u.scheme() == "https"
-            && matches!(host_of(&u).as_str(), "github.com" | "www.github.com")
-            && org == "mr-aurevo-x"
-            && u.path().to_lowercase().contains("/releases")
-    });
-    if !ok {
+    if !allowed_release_url(&raw) {
         return json!({ "ok": false, "error": "release URL rejected" });
     }
     match app.opener().open_url(raw.as_str(), None::<&str>) {
@@ -763,5 +771,33 @@ mod tests {
             pick_asset(&rel).unwrap()["name"],
             "TimeTools_2.1.0_x64-setup.exe"
         );
+    }
+}
+
+#[cfg(test)]
+mod release_owner {
+    use super::*;
+
+    #[test]
+    fn both_owners_are_accepted_and_nothing_else() {
+        for ok in [
+            "https://github.com/Mr-Aurevo-X/TimeTools/releases/tag/v9.0.0",
+            "https://github.com/MrAurevo/TimeTools/releases/tag/v9.0.0",
+            "https://github.com/mraurevo/TimeTools/releases/latest",
+        ] {
+            assert!(allowed_release_url(ok), "{ok}");
+        }
+        for bad in [
+            "https://github.com/mraurevo-x/TimeTools/releases/tag/v9.0.0",
+            "https://github.com/mr-aurevo/TimeTools/releases/tag/v9.0.0",
+            "https://github.com/evil/MrAurevo/TimeTools/releases/tag/v9.0.0",
+            "https://github.com.evil.example/MrAurevo/TimeTools/releases/tag/v9.0.0",
+            "https://github.com@evil.example/MrAurevo/TimeTools/releases/tag/v9.0.0",
+            "http://github.com/MrAurevo/TimeTools/releases/tag/v9.0.0",
+            "https://github.com/MrAurevo/TimeTools",
+            "",
+        ] {
+            assert!(!allowed_release_url(bad), "{bad}");
+        }
     }
 }
