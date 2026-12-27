@@ -1,6 +1,6 @@
 Terms of use — TimeTools
 
-Publisher: Mr-Aurevo-X · Product: TimeTools
+Publisher: Mr-Aurevo · Product: TimeTools
 
 These terms describe how TimeTools is provided. They do not restrict the rights the license gives you.
 
@@ -8,10 +8,10 @@ These terms describe how TimeTools is provided. They do not restrict the rights 
 TimeTools is free software under the GNU General Public License, version 3 or (at your option) any later version (GPL-3.0-or-later, LICENSE file installed with the app). You may use it for any purpose, study and change it, and share it, changed or not, under the conditions of that license.
 Source code: https://github.com/Mr-Aurevo-X/TimeTools
 Official builds: the GitHub Releases of that repository. Releases published before version 2.2.0 remain under their original license (PolyForm Noncommercial 1.0.0).
-The names "Mr-Aurevo-X" and "TimeTools" and the icons: see TRADEMARK.md.
+The names "Mr-Aurevo" and "TimeTools" and the icons: see TRADEMARK.md.
 
 2. No warranty
-TimeTools is provided AS IS, WITHOUT WARRANTY of any kind, to the extent permitted by applicable law (sections 15 and 16 of the GPL). Timers, alarms and the Pomodoro clock run in the app window: they stop when the app is closed or the PC sleeps, and the sound depends on Windows. Do not rely on TimeTools for anything critical (medicine, cooking safety, legal deadlines). Mr-Aurevo-X is not responsible for modified versions distributed by others.
+TimeTools is provided AS IS, WITHOUT WARRANTY of any kind, to the extent permitted by applicable law (sections 15 and 16 of the GPL). Timers, alarms and the Pomodoro clock run in the app window: they stop when the app is closed or the PC sleeps, and the sound depends on Windows. Do not rely on TimeTools for anything critical (medicine, cooking safety, legal deadlines). Mr-Aurevo is not responsible for modified versions distributed by others.
 
 3. No updates guaranteed
 There is no obligation to publish new versions. No automatic updates: when the optional check finds a newer release, the app only offers to open the release page. You install the new version yourself.

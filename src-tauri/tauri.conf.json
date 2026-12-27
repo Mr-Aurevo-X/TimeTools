@@ -11,7 +11,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "TimeTools — Mr-Aurevo-X",
+        "title": "TimeTools — Mr-Aurevo",
         "width": 1080,
         "height": 760,
         "minWidth": 900,
@@ -37,7 +37,7 @@
       "icons/icon.ico"
     ],
     "publisher": "Mr-Aurevo-X",
-    "copyright": "Copyright (C) 2026 Mr-Aurevo-X",
+    "copyright": "Copyright (C) 2026 Mr-Aurevo",
     "license": "GPL-3.0-or-later",
     "licenseFile": "../LICENSE",
     "homepage": "https://github.com/Mr-Aurevo-X/TimeTools",
