@@ -5,7 +5,7 @@ Publisher: Mr-Aurevo · Product: TimeTools
 TimeTools converts timestamps and runs a stopwatch, timers and a Pomodoro clock on your computer. No account, no analytics, no telemetry, no crash reporting. Mr-Aurevo runs no server and receives nothing from the app.
 
 1. Network
-One automatic request only, and only if "Check for new versions on GitHub" is on in About (on by default): about one second after start-up, GET https://api.github.com/repos/Mr-Aurevo-X/TimeTools/releases/latest. GitHub (Microsoft) receives your IP address and a User-Agent header with the app name and version (TimeTools-Updater/<version> (+https://github.com/Mr-Aurevo-X/TimeTools)). Nothing you type, no identifier.
+One automatic request only, and only if "Check for new versions on GitHub" is on in About (on by default): about one second after start-up, GET https://api.github.com/repos/MrAurevo/TimeTools/releases/latest. GitHub (Microsoft) receives your IP address and a User-Agent header with the app name and version (TimeTools-Updater/<version> (+https://github.com/MrAurevo/TimeTools)). Nothing you type, no identifier.
 Untick the option in About: TimeTools then makes no request on its own.
 The timestamps you type and your timers are never sent.
 Links you click open in your browser and fall under those sites' policies: "Open on GitHub" (github.com), "Discord" (discord.com). "Crypto tips" opens nothing: the address you pick is copied to the clipboard.
@@ -23,4 +23,4 @@ Timers, laps and Pomodoro settings stay in memory and are lost when the app clos
 3) Delete %LOCALAPPDATA%\Mr-Aurevo-X\user-settings.json only if no other Mr-Aurevo app uses it.
 
 4. Contact
-https://github.com/Mr-Aurevo-X/TimeTools/issues (public); security problems: SECURITY.md (private).
+https://github.com/MrAurevo/TimeTools/issues (public); security problems: SECURITY.md (private).

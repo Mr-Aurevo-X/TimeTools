@@ -6,7 +6,7 @@
   "author": "Mr-Aurevo-X",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Mr-Aurevo-X/TimeTools.git"
+    "url": "https://github.com/MrAurevo/TimeTools.git"
   },
   "scripts": {
     "desktop": "tauri dev",

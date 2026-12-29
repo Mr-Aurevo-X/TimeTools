@@ -2,7 +2,7 @@
 
 TimeTools ships through the GitHub Releases of this repository:
 
-**https://github.com/Mr-Aurevo-X/TimeTools/releases**
+**https://github.com/MrAurevo/TimeTools/releases**
 
 Each release carries the installer only. No portable exe is published.
 

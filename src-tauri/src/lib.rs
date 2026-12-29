@@ -18,14 +18,14 @@ use tauri::{AppHandle, Manager};
 use tauri_plugin_opener::OpenerExt;
 
 const APP_NAME: &str = "TimeTools";
-const RELEASE_REPO: &str = "Mr-Aurevo-X/TimeTools";
+const RELEASE_REPO: &str = "MrAurevo/TimeTools";
 /// Origin of this build, shown in the About box. Forks should change it (TRADEMARK.md).
 const BUILD_ORIGIN: &str = "mr-aurevo-x/timetools";
-const API_LATEST: &str = "https://api.github.com/repos/Mr-Aurevo-X/TimeTools/releases/latest";
+const API_LATEST: &str = "https://api.github.com/repos/MrAurevo/TimeTools/releases/latest";
 const USER_AGENT: &str = concat!(
     "TimeTools-Updater/",
     env!("CARGO_PKG_VERSION"),
-    " (+https://github.com/Mr-Aurevo-X/TimeTools)"
+    " (+https://github.com/MrAurevo/TimeTools)"
 );
 /// Réglages propres à l'app (skipVersion).
 const APP_SETTINGS_NAME: &str = "timetools-settings.json";

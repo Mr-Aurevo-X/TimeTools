@@ -40,7 +40,7 @@
     "copyright": "Copyright (C) 2026 Mr-Aurevo",
     "license": "GPL-3.0-or-later",
     "licenseFile": "../LICENSE",
-    "homepage": "https://github.com/Mr-Aurevo-X/TimeTools",
+    "homepage": "https://github.com/MrAurevo/TimeTools",
     "shortDescription": "TimeTools — Unix timestamps, stopwatch, timers and Pomodoro",
     "resources": {
       "../LICENSE": "legal/LICENSE",

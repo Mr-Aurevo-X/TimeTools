@@ -7,8 +7,8 @@ version = "2.2.5"
 description = "TimeTools, horodatage, chrono, minuteries et Pomodoro (100 % local)"
 authors = ["Mr-Aurevo-X"]
 license = "GPL-3.0-or-later"
-repository = "https://github.com/Mr-Aurevo-X/TimeTools"
-homepage = "https://github.com/Mr-Aurevo-X/TimeTools"
+repository = "https://github.com/MrAurevo/TimeTools"
+homepage = "https://github.com/MrAurevo/TimeTools"
 edition = "2021"
 rust-version = "1.92"
 

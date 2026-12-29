@@ -1,6 +1,6 @@
 Licenses and third-party components — TimeTools
 
-TimeTools: GPL-3.0-or-later (LICENSE file). Source code: https://github.com/Mr-Aurevo-X/TimeTools
+TimeTools: GPL-3.0-or-later (LICENSE file). Source code: https://github.com/MrAurevo/TimeTools
 
 Third-party components, each under its own license, all compatible with the GPL:
 - Tauri 2 and the Rust crates it uses (reqwest, rustls, serde, url…): mostly MIT and Apache-2.0, also BSD, ISC, Zlib, MPL-2.0, Unicode-3.0, BSL-1.0, Unlicense, CC0-1.0

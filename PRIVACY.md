@@ -10,7 +10,7 @@ runs no server and receives nothing from the app.
 
 | When | Request | Who receives it | What is sent |
 |---|---|---|---|
-| About one second after start-up, **only if** "Check for new versions on GitHub" is on in **About** (on by default) | `GET https://api.github.com/repos/Mr-Aurevo-X/TimeTools/releases/latest` | GitHub (Microsoft) | Your IP address and a `User-Agent` header with the app name and version (`TimeTools-Updater/<version> (+https://github.com/Mr-Aurevo-X/TimeTools)`). No content you typed, no identifier. |
+| About one second after start-up, **only if** "Check for new versions on GitHub" is on in **About** (on by default) | `GET https://api.github.com/repos/MrAurevo/TimeTools/releases/latest` | GitHub (Microsoft) | Your IP address and a `User-Agent` header with the app name and version (`TimeTools-Updater/<version> (+https://github.com/MrAurevo/TimeTools)`). No content you typed, no identifier. |
 
 Turn the check off in **About**: TimeTools then makes no network request on its own.
 
@@ -46,5 +46,5 @@ Timers, laps and Pomodoro settings are kept in memory only and are lost when the
 
 ## 4. Contact
 
-<https://github.com/Mr-Aurevo-X/TimeTools/issues> (public) or, for security problems,
+<https://github.com/MrAurevo/TimeTools/issues> (public) or, for security problems,
 [SECURITY.md](SECURITY.md) (private).

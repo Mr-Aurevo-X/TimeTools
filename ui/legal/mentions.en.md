@@ -6,7 +6,7 @@ Copyright (C) 2026 Mr-Aurevo
 
 TimeTools is free software under GPL-3.0-or-later (GNU General Public License, version 3 or later). The full license text is in the LICENSE file installed with the app.
 
-Source code: https://github.com/Mr-Aurevo-X/TimeTools
+Source code: https://github.com/MrAurevo/TimeTools
 Code and releases hosted by: GitHub (Microsoft)
 
 Provided as is, without warranty of any kind. No automatic updates, no commitment to future versions.
