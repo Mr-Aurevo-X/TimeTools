@@ -20,7 +20,7 @@ use tauri_plugin_opener::OpenerExt;
 const APP_NAME: &str = "TimeTools";
 const RELEASE_REPO: &str = "MrAurevo/TimeTools";
 /// Origin of this build, shown in the About box. Forks should change it (TRADEMARK.md).
-const BUILD_ORIGIN: &str = "mr-aurevo-x/timetools";
+const BUILD_ORIGIN: &str = "mraurevo/timetools";
 const API_LATEST: &str = "https://api.github.com/repos/MrAurevo/TimeTools/releases/latest";
 const USER_AGENT: &str = concat!(
     "TimeTools-Updater/",
